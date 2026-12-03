@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate, convert, publish, and validate Bible Journey period intro narrations.
+"""Generate, convert, publish, and validate Bible Timeline period intro narrations.
 
 Intro text lives in src/data/journeyIntros.json (keyed by period ID). Paragraphs are separated by a
 blank line ("\\n\\n"); the separator is never spoken, it only becomes a short pause.
@@ -173,7 +173,7 @@ def upload_github(jobs, voice: str, replace_existing: bool) -> None:
         message = (viewed.stderr or viewed.stdout).casefold()
         if "not found" not in message:
             raise RuntimeError(viewed.stderr.strip() or viewed.stdout.strip())
-        gh("release", "create", tag, "--repo", GITHUB_REPOSITORY, "--title", f"Bible Journey story narrations ({voice})", "--notes", f"Story narrations generated with Kokoro voice {voice}.", "--draft")
+        gh("release", "create", tag, "--repo", GITHUB_REPOSITORY, "--title", f"Bible Timeline story narrations ({voice})", "--notes", f"Story narrations generated with Kokoro voice {voice}.", "--draft")
         viewed = gh("release", "view", tag, "--repo", GITHUB_REPOSITORY, "--json", "isDraft,isImmutable,assets")
     release = json.loads(viewed.stdout)
     assets = {asset["name"]: int(asset.get("size", -1)) for asset in release.get("assets", [])}

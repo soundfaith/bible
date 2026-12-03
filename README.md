@@ -2,12 +2,12 @@
 
 ## Listening
 
-The mobile Listen tab brings Scripture, prayer, formation, saints, and journeys
+The mobile Browse tab brings Scripture, prayer, formation, saints, and journeys
 together. Use a collection's play button or start narration from a reading or
 prayer to open the player. Expand Transcript in the player to read along; close
 the player to continue browsing with the mini-player above the bottom navigation.
 Listening position is saved locally on the device and restored paused after a
-reload. Bible chapters, Bible Journey stories, Rosary clips, Breviary segments,
+reload. Bible chapters, Bible Timeline stories, Rosary clips, Breviary segments,
 No-Worry days, Catechism lessons, and Summa articles continue in order. Listening
 to a No-Worry day does not mark it complete. At the end of a collection or a
 standalone reading, Up Next offers a recommendation that plays when selected;
@@ -21,7 +21,7 @@ When journey content is supplied separately (for example, as
 `src/features/journeys/adventJourney.ts`), leave that content file unchanged.
 Treat this list as the integration checklist; adding a data file alone does not
 register a journey across the app. Follow the existing guided journey pattern
-used by Freedom from Attachment, No-Worry, and Advent. Bible Journey is a
+used by Freedom from Attachment, No-Worry, and Advent. Bible Timeline is a
 separate multi-period feature, so do not use it as the template for a daily
 guided journey.
 
@@ -63,7 +63,7 @@ guided journey.
   selection order is applied consistently. Do not leave a hard-coded journey
   ID as the featured default.
 - [ ] **Browse page:** Add the journey to the Journeys section in
-  `src/features/listen/ListenPage.tsx` for desktop and mobile. Check its title,
+  `src/features/browse/BrowsePage.tsx` for desktop and mobile. Check its title,
   detail, artwork, route, play action, and any Recently Added list. Browse cards
   are separate from the catalog and are not populated automatically.
 - [ ] **Daily recommendation and streaks:** Decide whether the journey belongs
@@ -207,7 +207,7 @@ python scripts/narration/saint_narration.py --list
 python scripts/narration/saint_narration.py --voice af_heart --plan
 ```
 
-## Bible Journey period narrations
+## Bible Timeline period narrations
 
 The 12 narration scripts live in `scripts/narration/period_narrations.json`; their
 selected passages are resolved from the same local Bible text used by the app.
@@ -244,8 +244,8 @@ The runner asks for a confirmation phrase before generation and publishing,
 validates local MP3 frames, and verifies each uploaded asset.
 
 Journey passage text is resolved from the same `src/data/<book>.json` files as
-the Bible reader; `src/features/journeys/bibleJourney.ts` stores story summaries and Bible
-references, not a second copy of the verses. Journey stories also have their
+the Bible reader; `src/features/timeline/bibleTimeline.ts` stores story summaries and Bible
+references, not a second copy of the verses. Timeline stories also have their
 own MP3s. Regenerate and replace the 35 affected story assets for both voices
 after the chapter audio upload is finished:
 

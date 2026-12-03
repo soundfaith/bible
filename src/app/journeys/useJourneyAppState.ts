@@ -47,7 +47,7 @@ export function useJourneyAppState(route: Route, journeyPeriodId: string | null)
     return () => window.removeEventListener("storage", syncJourneyProgress);
   }, []);
   useEffect(() => {
-    if (route !== "journey" || !journeyPeriodId) return;
+    if (route !== "timeline" || !journeyPeriodId) return;
     setLastJourneyPeriodId(journeyPeriodId);
     const saved = updateJourneyProgressData((progress) => ({ ...progress, lastVisitedPeriodId: journeyPeriodId }));
     if (!saved) setJourneyProgress((progress) => ({ ...progress, storageError: true }));

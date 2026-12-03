@@ -1,6 +1,7 @@
 import { hasJourneySessionInCadence, type DailyItem, type DailyStreakState } from "./dailyStreak";
 import type { JourneyOverview } from "@/features/journeys/journeyOverview";
 import { journeyCadence } from "@/features/journeys/journeyCatalog";
+import { bibleTimelineInfo, type TimelineOverview } from "@/features/timeline/timelineOverview";
 
 export type RecommendationPage = "home" | "bible" | "mass" | "breviary" | "rosary" | "saints" | "catechism" | "summa" | "journey";
 export type DailyRecommendation = "mass" | "bible" | "breviary" | "rosary" | "saints" | "catechism" | "summa" | "journey-freedom" | "journey-no-worry" | "journey-advent" | "journey-bible";
@@ -35,6 +36,7 @@ function isJourneyDue(
   recommendation: "journey-freedom" | "journey-no-worry" | "journey-advent" | "journey-bible",
   streak: DailyStreakState,
   overview: JourneyOverview,
+  timeline: TimelineOverview,
   date: Date,
 ) {
   if (recommendation === "journey-freedom") {
@@ -49,20 +51,21 @@ function isJourneyDue(
     return overview.advent.active
       && !hasJourneySessionInCadence(streak, "advent", journeyCadence("advent"), date);
   }
-  return overview.bible.active
-    && !hasJourneySessionInCadence(streak, "bible", journeyCadence("bible"), date);
+  return timeline.active
+    && !hasJourneySessionInCadence(streak, "bible", bibleTimelineInfo.cadence, date);
 }
 
 export function selectDailyRecommendation(
   page: RecommendationPage,
   streak: DailyStreakState,
   journeyOverview: JourneyOverview,
+  timelineOverview: TimelineOverview,
   date = new Date(),
 ): DailyRecommendation {
   const completed = new Set(streak.log[localDateKey(date)] ?? []);
   const candidates = priorities[page].map((item) => {
     if (item === "journey-freedom" || item === "journey-no-worry" || item === "journey-advent" || item === "journey-bible") {
-      return isJourneyDue(item, streak, journeyOverview, date) ? item : null;
+      return isJourneyDue(item, streak, journeyOverview, timelineOverview, date) ? item : null;
     }
     return item;
   });

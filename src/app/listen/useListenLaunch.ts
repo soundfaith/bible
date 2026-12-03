@@ -1,12 +1,13 @@
 import { useRef, useState } from "react";
 import { bibleBooks, getChapter, type ReadingPosition } from "@/features/bible";
-import type { PlayKind } from "@/features/listen";
+import type { PlayKind } from "@/features/browse";
 import { hasEverDone, localDateKey, routineDoneToday, type Routine } from "@/features/daily";
 import { getMassReadingForDate, getTodaysMassReading, resolveReference } from "@/features/mass-readings";
 import { todaysRosaryMysteryIndex, todaysRosaryPath, type RosaryMode } from "@/features/rosary/rosary";
 import { currentBreviaryHour, type BreviaryHour } from "@/features/breviary/breviary";
 import type { getJourneyOverview } from "@/features/journeys/journeyOverview";
-import { bibleJourney } from "@/features/journeys/bibleJourney";
+import { bibleTimeline } from "@/features/timeline/bibleTimeline";
+import type { TimelineOverview } from "@/features/timeline/timelineOverview";
 import type { GuidedJourneyId } from "@/features/journeys/guidedJourneys";
 import { loadSummaData } from "@/features/summa/summa";
 import { catechismEditions } from "@/features/catechism/catechism";
@@ -22,6 +23,7 @@ type ListenLaunchOptions = {
   readingPosition: ReadingPosition;
   setPlayerOpen: (open: boolean) => void;
   journeyOverview: ReturnType<typeof getJourneyOverview>;
+  timelineOverview: TimelineOverview;
   dailyStreak: DailyStreak;
   rosaryMode: RosaryMode;
   advanceNarration: (position: ReadingPosition, art?: BibleArt) => void;
@@ -35,7 +37,7 @@ type ListenLaunchOptions = {
 };
 
 // Starts playback from the Listen, Home and mobile-nav entry points.
-export function useListenLaunch({ voicePreferenceRef, readingPosition, setPlayerOpen, journeyOverview, dailyStreak, rosaryMode, advanceNarration, bibleTrack, playJourneyIntro, prepareRosaryPlayback, playRosaryClip, prepareBreviaryPlayback, playBreviaryIntro, markGuidedDayPlayed }: ListenLaunchOptions) {
+export function useListenLaunch({ voicePreferenceRef, readingPosition, setPlayerOpen, journeyOverview, timelineOverview, dailyStreak, rosaryMode, advanceNarration, bibleTrack, playJourneyIntro, prepareRosaryPlayback, playRosaryClip, prepareBreviaryPlayback, playBreviaryIntro, markGuidedDayPlayed }: ListenLaunchOptions) {
   const [loadingListen, setLoadingListen] = useState<PlayKind | null>(null);
   const listenRequestRef = useRef(0);
   const playMassReading = (entry: ReturnType<typeof getTodaysMassReading>) => {
@@ -74,8 +76,8 @@ export function useListenLaunch({ voicePreferenceRef, readingPosition, setPlayer
         const art: BibleArt = kind;
         const text = getChapter(position.bookId, position.chapter).map((verse) => verse.text).join(" ");
         if (start(() => startSpeaking(text, narrationAudioUrlsFor(position.bookId, position.chapter, voicePreferenceRef.current), () => advanceNarration(position, art), undefined, voicePreferenceRef.current, bibleTrack(position, art)))) setPlayerOpen(true);
-      } else if (kind === "bible-journey") {
-        start(() => playJourneyIntro(journeyOverview.bible.resumePeriod?.id ?? bibleJourney[0].id));
+      } else if (kind === "bible-timeline") {
+        start(() => playJourneyIntro(timelineOverview.resumePeriod?.id ?? bibleTimeline[0].id));
         setPlayerOpen(true);
       } else if (kind === "rosary") {
         const mysteryIndex = todaysRosaryMysteryIndex();
@@ -138,8 +140,8 @@ export function useListenLaunch({ voicePreferenceRef, readingPosition, setPlayer
         ? "freedom"
         : journeyOverview.noWorry.active
           ? "no-worry"
-          : journeyOverview.bible.active
-            ? "bible-journey"
+          : timelineOverview.active
+            ? "bible-timeline"
             : "freedom";
     void playListening(kind, false);
   };

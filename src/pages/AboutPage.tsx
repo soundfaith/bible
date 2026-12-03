@@ -6,7 +6,7 @@ import { isNativeApp } from "@/platform/device/platform";
 const features = [
   { icon: BookOpen, title: "Bible", description: "Read Scripture, choose a book and chapter, and return to where you left off.", href: "#/bible" },
   { icon: Sunrise, title: "Breviary", description: "Pray Lauds, Vespers, or Compline with the daily prayer of the Church.", href: "#/breviary" },
-  { icon: Compass, title: "Guided journeys", description: "Grow step by step with the No-Worry Journey and Bible Journey, with Advent, Lent, and more journeys to come.", href: "#/journeys" },
+  { icon: Compass, title: "Guided journeys", description: "Grow step by step with the No-Worry Journey and the Advent and Freedom from Attachment journeys, with Lent and more to come.", href: "#/journeys" },
   { icon: Sparkles, title: "Faith formation", description: "Explore Catholic teaching and grow in understanding through the Catechism, Summa, and lives of the saints.", href: "#/catechism" },
   { icon: MessageCircle, title: "Conversations with Sofi", description: "Ask questions, seek guidance, and explore faith through thoughtful conversations with Sofi.", href: "#/" },
 ];

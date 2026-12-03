@@ -1,4 +1,4 @@
-import { bibleJourney } from "../bibleJourney";
+import { bibleTimeline } from "@/features/timeline/bibleTimeline";
 import type { JourneyArtworkOption } from "../journeyArtwork";
 import {
   JourneyPeriodArtwork,
@@ -93,7 +93,7 @@ export function JourneyArtwork({
   index = 0,
   hero = false,
 }: JourneyArtworkProps) {
-  const period = bibleJourney.find((item) => item.id === periodId) ?? bibleJourney[0];
+  const period = bibleTimeline.find((item) => item.id === periodId) ?? bibleTimeline[0];
   const theme = getSavedJourneyTheme();
   const variant = getSavedJourneyVariant();
 

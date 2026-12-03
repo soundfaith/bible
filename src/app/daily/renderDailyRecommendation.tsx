@@ -1,11 +1,12 @@
 import { DailyNextStep, type RecommendationPage } from "@/features/daily";
 import type { getJourneyOverview } from "@/features/journeys/journeyOverview";
+import type { TimelineOverview } from "@/features/timeline/timelineOverview";
 import { getTodaysMassReading } from "@/features/mass-readings";
 import { currentBreviaryHour } from "@/features/breviary/breviary";
 import { todaysRosaryPath } from "@/features/rosary/rosary";
 import { catechismEditions, catechismGroupHref } from "@/features/catechism/catechism";
 import { summaQuestionHref } from "@/features/summa/summa";
-import type { PlayKind } from "@/features/listen";
+import type { PlayKind } from "@/features/browse";
 import type { useAppNavigation } from "../navigation";
 import type { DailyStreak } from "./useDailyCoordination";
 
@@ -14,6 +15,7 @@ type Navigation = ReturnType<typeof useAppNavigation>;
 export type DailyRecommendationOptions = {
   dailyStreak: DailyStreak;
   journeyOverview: ReturnType<typeof getJourneyOverview>;
+  timelineOverview: TimelineOverview;
   setMassDate: (date: string) => void;
   openCurrentBreviary: Navigation["openCurrentBreviary"];
   openJourneyRecommendation: Navigation["openJourneyRecommendation"];
@@ -22,20 +24,21 @@ export type DailyRecommendationOptions = {
 };
 
 // Builds the "next step" prompt shown at the bottom of each page.
-export function renderDailyRecommendation(page: RecommendationPage, { dailyStreak, journeyOverview, setMassDate, openCurrentBreviary, openJourneyRecommendation, openMassReference, playListening }: DailyRecommendationOptions) {
+export function renderDailyRecommendation(page: RecommendationPage, { dailyStreak, journeyOverview, timelineOverview, setMassDate, openCurrentBreviary, openJourneyRecommendation, openMassReference, playListening }: DailyRecommendationOptions) {
   const todayGospelReference = Object.entries(getTodaysMassReading().readings).find(([name]) => name.toLowerCase() === "gospel")?.[1].reference ?? "John 1:1-5";
   return <DailyNextStep
     page={page}
     streak={dailyStreak}
     hour={currentBreviaryHour()}
     journeyOverview={journeyOverview}
+    timelineOverview={timelineOverview}
     gospelReference={todayGospelReference}
     onOpenMass={() => { setMassDate(getTodaysMassReading().date); window.location.hash = "#/mass"; }}
     onOpenBreviary={openCurrentBreviary}
     onOpenRosary={() => { window.location.hash = todaysRosaryPath(); }}
     onOpenSaints={() => { window.location.hash = "#/saints/today"; }}
     onOpenJourney={(journey) => {
-      if (journey === "bible") {
+      if (journey === "timeline") {
         openJourneyRecommendation(journey);
         return;
       }

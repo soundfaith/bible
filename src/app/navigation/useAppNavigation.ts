@@ -1,9 +1,10 @@
 import type { Dispatch, SetStateAction } from "react";
 import { bibleBooks, type ReadingPosition } from "@/features/bible";
 import { type DailyItem } from "@/features/daily";
-import { bibleJourney } from "@/features/journeys/bibleJourney";
+import { bibleTimeline } from "@/features/timeline/bibleTimeline";
 import type { GuidedJourneyId } from "@/features/journeys/guidedJourneys";
 import type { getJourneyOverview } from "@/features/journeys/journeyOverview";
+import type { TimelineOverview } from "@/features/timeline/timelineOverview";
 import { getTodaysMassReading, resolveReference } from "@/features/mass-readings";
 import { currentBreviaryHour } from "@/features/breviary/breviary";
 import { todaysRosaryPath } from "@/features/rosary/rosary";
@@ -17,6 +18,7 @@ type AppNavigationOptions = {
   setMassDate: Dispatch<SetStateAction<string>>;
   setBreviaryDate: Dispatch<SetStateAction<Date>>;
   journeyOverview: ReturnType<typeof getJourneyOverview>;
+  timelineOverview: TimelineOverview;
 };
 
 export function useAppNavigation({
@@ -27,6 +29,7 @@ export function useAppNavigation({
   setMassDate,
   setBreviaryDate,
   journeyOverview,
+  timelineOverview,
 }: AppNavigationOptions) {
   const openReader = (
     position = readingPosition,
@@ -36,13 +39,13 @@ export function useAppNavigation({
     setHighlightVerse(verse);
     window.location.hash = "#/read";
   };
-  const resumeJourney = () => {
-    const periodId = journeyOverview.bible.resumePeriod?.id ?? bibleJourney[0].id;
-    window.location.hash = `#/journey/${periodId}`;
+  const resumeTimeline = () => {
+    const periodId = timelineOverview.resumePeriod?.id ?? bibleTimeline[0].id;
+    window.location.hash = `#/timeline/${periodId}`;
   };
-  const openJourneyRecommendation = (journey: GuidedJourneyId | "bible") => {
-    if (journey === "bible") {
-      resumeJourney();
+  const openJourneyRecommendation = (journey: GuidedJourneyId | "timeline") => {
+    if (journey === "timeline") {
+      resumeTimeline();
     } else {
       window.location.hash = `#/journeys/${journey}`;
     }
@@ -72,7 +75,7 @@ export function useAppNavigation({
     } else if (item === "journey-advent") {
       window.location.hash = "#/journeys/advent";
     } else if (item === "journey-bible") {
-      resumeJourney();
+      resumeTimeline();
     } else {
       setBreviaryDate(new Date());
       window.location.hash = `#/breviary/${item}`;
@@ -103,7 +106,7 @@ export function useAppNavigation({
   };
   return {
     openReader,
-    resumeJourney,
+    resumeTimeline,
     openJourneyRecommendation,
     openCurrentBreviary,
     openDailyItem,

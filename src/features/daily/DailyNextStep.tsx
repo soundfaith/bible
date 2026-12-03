@@ -5,8 +5,9 @@ import { selectDailyRecommendation, type RecommendationPage } from "./dailyRecom
 import { journeyCatalog } from "@/features/journeys/journeyCatalog";
 import { guidedJourneyDays, type GuidedJourneyId } from "@/features/journeys/guidedJourneys";
 import type { JourneyOverview } from "@/features/journeys/journeyOverview";
+import { bibleTimelineInfo, type TimelineOverview } from "@/features/timeline/timelineOverview";
 import type { SmallCardProps } from "@/shared/ui/LandingSmallCard";
-import type { PlayKind } from "@/features/listen";
+import type { PlayKind } from "@/features/browse";
 export type { RecommendationPage } from "./dailyRecommendations";
 
 type Props = {
@@ -14,12 +15,13 @@ type Props = {
   streak: DailyStreakState;
   hour: BreviaryHour;
   journeyOverview: JourneyOverview;
+  timelineOverview: TimelineOverview;
   gospelReference: string;
   onOpenMass: () => void;
   onOpenBreviary: () => void;
   onOpenRosary: () => void;
   onOpenSaints: () => void;
-  onOpenJourney: (journey: GuidedJourneyId | "bible") => void;
+  onOpenJourney: (journey: GuidedJourneyId | "timeline") => void;
   onOpenCatechism: () => void;
   onOpenSumma: () => void;
   onOpenReference: (reference: string) => void;
@@ -31,6 +33,7 @@ export function DailyNextStep({
   streak,
   hour,
   journeyOverview,
+  timelineOverview,
   gospelReference,
   onOpenMass,
   onOpenBreviary,
@@ -42,7 +45,7 @@ export function DailyNextStep({
   onOpenReference,
   onPlay,
 }: Props) {
-  const recommendation = selectDailyRecommendation(page, streak, journeyOverview);
+  const recommendation = selectDailyRecommendation(page, streak, journeyOverview, timelineOverview);
   const guidedOverview = { freedom: journeyOverview.freedom, "no-worry": journeyOverview.noWorry, advent: journeyOverview.advent };
   const action = (kind: PlayKind, openContent: () => void, reference?: string) => () => {
     if (window.innerWidth <= 760) onPlay(kind, false, reference);
@@ -55,17 +58,15 @@ export function DailyNextStep({
     action: `Continue Day ${guidedOverview[journey].nextDay}`,
     onClick: action(journey, () => onOpenJourney(journey)),
   });
-  const journeyCard = (journey: GuidedJourneyId | "bible"): SmallCardProps => journey !== "bible"
-    ? guidedCard(journey)
-    : {
-      art: journeyCatalog.bible.artwork,
-      title: journeyCatalog.bible.title,
-      description: journeyOverview.bible.resumePeriod
-        ? `Continue with ${journeyOverview.bible.resumePeriod.title} in the story of salvation.`
-        : journeyCatalog.bible.description,
-      action: "Continue Bible Journey",
-      onClick: action("bible-journey", () => onOpenJourney("bible")),
-    };
+  const timelineCard = (): SmallCardProps => ({
+    art: bibleTimelineInfo.artwork,
+    title: bibleTimelineInfo.title,
+    description: timelineOverview.resumePeriod
+      ? `Continue with ${timelineOverview.resumePeriod.title} in the story of salvation.`
+      : bibleTimelineInfo.description,
+    action: "Continue Bible Timeline",
+    onClick: action("bible-timeline", () => onOpenJourney("timeline")),
+  });
 
   const cards: Record<string, SmallCardProps> = {
     mass: { art: "readings", title: "Mass Readings", description: "Spend a little time with today's readings from Mass.", action: "Read today's Mass", onClick: action("mass", onOpenMass) },
@@ -75,10 +76,10 @@ export function DailyNextStep({
     saints: { art: "saints", title: "Saint of the Day", description: "Spend a moment with a witness to the Gospel.", action: "Meet today's saint", onClick: action("saint", onOpenSaints) },
     catechism: { art: "catechism", title: "Baltimore Catechism", description: "Explore a lesson from the historic Baltimore Catechism.", action: "Open the first lesson", onClick: action("catechism", onOpenCatechism) },
     summa: { art: "summa", title: "Summa Theologiae", description: "Explore a question from the Summa Theologiae.", action: "Open Question 1", onClick: action("summa", onOpenSumma) },
-    "journey-freedom": journeyCard("freedom"),
-    "journey-no-worry": journeyCard("no-worry"),
-    "journey-advent": journeyCard("advent"),
-    "journey-bible": journeyCard("bible"),
+    "journey-freedom": guidedCard("freedom"),
+    "journey-no-worry": guidedCard("no-worry"),
+    "journey-advent": guidedCard("advent"),
+    "journey-bible": timelineCard(),
   };
 
   return <NextStepPrompt

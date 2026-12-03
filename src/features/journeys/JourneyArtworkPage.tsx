@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { bibleJourney } from "./bibleJourney";
+import { bibleTimeline } from "@/features/timeline/bibleTimeline";
 import { getJourneyArtworkOptions, resolveJourneyArtwork } from "./journeyArtwork";
 import { JourneyArtForeground } from "./artwork/JourneyArtwork";
 
@@ -13,8 +13,8 @@ export function JourneyArtworkPage({ selections, storageError, onSelect }: Journ
   return (
     <main className="journey-page journey-artwork-page section-wrap">
       <nav className="journey-detail-nav" aria-label="Artwork navigation">
-        <a className="button button-outline" href="#/journey"><ArrowLeft size={16} /> Back to journey</a>
-        <a className="journey-artwork-link" href="#/journey">Return to the journey library <ArrowRight size={14} /></a>
+        <a className="button button-outline" href="#/timeline"><ArrowLeft size={16} /> Back to timeline</a>
+        <a className="journey-artwork-link" href="#/timeline">Return to the timeline library <ArrowRight size={14} /></a>
       </nav>
       <header className="journey-heading">
         <div className="journey-heading-copy">
@@ -32,7 +32,7 @@ export function JourneyArtworkPage({ selections, storageError, onSelect }: Journ
         </p>
       )}
       <div className="journey-artwork-gallery">
-        {bibleJourney.map((period, index) => {
+        {bibleTimeline.map((period, index) => {
           const options = getJourneyArtworkOptions(period.id);
           const selected = resolveJourneyArtwork(period.id, selections[period.id]);
           return (
@@ -71,7 +71,7 @@ export function JourneyArtworkPage({ selections, storageError, onSelect }: Journ
                   );
                 })}
               </ul>
-              <a className="journey-artwork-link" href={`#/journey/${period.id}`}>
+              <a className="journey-artwork-link" href={`#/timeline/${period.id}`}>
                 View {period.title} in the journey <ArrowRight size={14} />
               </a>
             </section>

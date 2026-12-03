@@ -1,12 +1,12 @@
-export type JourneyCatalogId = "freedom" | "no-worry" | "bible" | "advent" | "lent" | "the-art-of-quiet";
-export type AvailableJourneyId = "freedom" | "no-worry" | "bible" | "advent";
+export type JourneyCatalogId = "freedom" | "no-worry" | "advent" | "lent" | "the-art-of-quiet";
+export type AvailableJourneyId = "freedom" | "no-worry" | "advent";
 export type JourneyCadence = "daily" | "weekly";
 
 export type JourneyCatalogEntry = {
   id: JourneyCatalogId;
   title: string;
   description: string;
-  artwork: "journey" | "freedom-journey" | "freedom-hero" | "no-worry-hero" | "advent-hero" | "bible-journey";
+  artwork: "journey" | "freedom-journey" | "freedom-hero" | "no-worry-hero" | "advent-hero";
   available: boolean;
   cadence?: JourneyCadence;
 };
@@ -27,14 +27,6 @@ export const journeyCatalog: Record<JourneyCatalogId, JourneyCatalogEntry> = {
     artwork: "no-worry-hero",
     available: true,
     cadence: "daily",
-  },
-  bible: {
-    id: "bible",
-    title: "Bible Journey",
-    description: "Walk through the story of salvation, one period at a time.",
-    artwork: "bible-journey",
-    available: true,
-    cadence: "weekly",
   },
   advent: {
     id: "advent",
@@ -61,7 +53,7 @@ export const journeyCatalog: Record<JourneyCatalogId, JourneyCatalogEntry> = {
 
 export const journeyList = Object.values(journeyCatalog);
 
-export const journeyDisplayOrder: JourneyCatalogId[] = ["advent", "no-worry", "freedom", "bible", "lent", "the-art-of-quiet"];
+export const journeyDisplayOrder: JourneyCatalogId[] = ["advent", "no-worry", "freedom", "lent", "the-art-of-quiet"];
 
 export const orderedJourneyList = journeyDisplayOrder.map((id) => journeyCatalog[id]);
 

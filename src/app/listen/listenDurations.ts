@@ -1,9 +1,9 @@
 import { getChapter } from "@/features/bible";
-import type { PlayKind } from "@/features/listen";
+import type { PlayKind } from "@/features/browse";
 import { getTodaysMassReading } from "@/features/mass-readings";
 import { buildRosarySequence, todaysRosaryMysteryIndex, type RosaryMode } from "@/features/rosary/rosary";
 import { assembleBreviary, currentBreviaryHour } from "@/features/breviary/breviary";
-import { bibleJourney } from "@/features/journeys/bibleJourney";
+import { bibleTimeline } from "@/features/timeline/bibleTimeline";
 import type { getJourneyOverview } from "@/features/journeys/journeyOverview";
 import { catechismEditions } from "@/features/catechism/catechism";
 import { catechismItem, guidedItem } from "@/platform/audio/audioPlaylists";
@@ -23,7 +23,7 @@ export function getListenDurations({ journeyOverview, rosaryMode, voicePreferenc
     "old-testament": estimatedNarrationDuration(getChapter("genesis", 1).map((verse) => verse.text).join(" ")),
     "new-testament": estimatedNarrationDuration(getChapter("matthew", 1).map((verse) => verse.text).join(" ")),
     "gospels": estimatedNarrationDuration(getChapter("matthew", 1).map((verse) => verse.text).join(" ")),
-    "bible-journey": estimatedNarrationDuration(journeyIntroText(bibleJourney[0].id)),
+    "bible-timeline": estimatedNarrationDuration(journeyIntroText(bibleTimeline[0].id)),
     "freedom": estimatedNarrationDuration(guidedItem("freedom", journeyOverview.freedom.nextDay)?.text ?? ""),
     "no-worry": estimatedNarrationDuration(guidedItem("no-worry", journeyOverview.noWorry.nextDay)?.text ?? ""),
     advent: estimatedNarrationDuration(guidedItem("advent", journeyOverview.advent.nextDay)?.text ?? ""),

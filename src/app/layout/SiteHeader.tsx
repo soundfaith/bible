@@ -78,11 +78,11 @@ export function SiteHeader({
             </button>
           </div>
           <a href="#/" className="mobile-drawer-link" aria-current={route === "home" ? "page" : undefined} onClick={() => setMenuOpen(false)}><House size={17} />Home</a>
-          <a href="#/listen" className="mobile-drawer-link" aria-current={route === "listen" ? "page" : undefined} onClick={() => setMenuOpen(false)}><Headphones size={17} />Listen</a>
+          <a href="#/browse" className="mobile-drawer-link" aria-current={route === "browse" ? "page" : undefined} onClick={() => setMenuOpen(false)}><Headphones size={17} />Browse</a>
           <div className="mobile-drawer-group">
             <p className="mobile-drawer-group-title">Scripture &amp; growth</p>
             <a href="#/bible" className="mobile-drawer-link" aria-current={route === "read" || route === "bible" ? "page" : undefined} onClick={() => setMenuOpen(false)}><BookOpen size={17} />Bible</a>
-            <a href="#/journeys" className="mobile-drawer-link mobile-catalog-link" aria-current={route === "journeys" || route === "journey" || route === "guided-journey" || route === "journey-artwork" ? "page" : undefined} onClick={() => setMenuOpen(false)}><Compass size={17} />Journeys</a>
+            <a href="#/journeys" className="mobile-drawer-link mobile-catalog-link" aria-current={route === "journeys" || route === "timeline" || route === "guided-journey" || route === "journey-artwork" ? "page" : undefined}><Compass size={17} />Journeys</a>`
             <a href="#/catechism" className="mobile-drawer-link" aria-current={route === "catechism" ? "page" : undefined} onClick={() => setMenuOpen(false)}><ScrollText size={17} />Catechism</a>
             <a href="#/summa" className="mobile-drawer-link" aria-current={route === "summa" ? "page" : undefined} onClick={() => setMenuOpen(false)}><Landmark size={17} />Summa Theologiae</a>
           </div>

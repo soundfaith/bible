@@ -1,5 +1,5 @@
 import { guidedJourneyDays, type GuidedJourneyId } from "@/features/journeys/guidedJourneys";
-import { bibleJourney } from "@/features/journeys/bibleJourney";
+import { bibleTimeline } from "@/features/timeline/bibleTimeline";
 import { buildRosarySequence } from "@/features/rosary/rosary";
 import { bibleBooks, getChapterCount } from "@/features/bible/bible";
 import { catechismEditions, catechismGroupHref, type CatechismEdition, type CatechismGroup } from "@/features/catechism/catechism";
@@ -115,8 +115,8 @@ export async function seriesItem(track: NarrationTrack, index: number): Promise<
 
 export function seriesFor(track: NarrationTrack): SeriesInfo | null {
   const sequence = track.sequence;
-  if (sequence?.kind === "bible-journey") {
-    const period = bibleJourney.find((item) => item.id === sequence.periodId);
+  if (sequence?.kind === "bible-timeline") {
+    const period = bibleTimeline.find((item) => item.id === sequence.periodId);
     if (!period) return null;
     const entries = [
       { label: `${period.title}: Introduction`, path: "", playIndex: 0, done: sequence.storyIndex >= 0, current: sequence.storyIndex === -1 },

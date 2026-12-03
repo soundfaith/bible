@@ -1,4 +1,4 @@
-import { bibleJourney } from "./bibleJourney";
+import { bibleTimeline } from "@/features/timeline/bibleTimeline";
 import { guidedJourneyDays, type GuidedJourneyId } from "./guidedJourneys";
 import { resolveJourneyPeriodId } from "./journeyArtwork";
 
@@ -6,7 +6,7 @@ const STORAGE_KEY = "soundfaith-journey-progress-v1";
 const LEGACY_BIBLE_KEY = "soundfaith-bible-journey-progress-v1";
 const LEGACY_GUIDED_KEY = "soundfaith-guided-journey-no-worry-v1";
 const LEGACY_LAST_PERIOD_KEY = "soundfaith-bible-journey-last-period-v1";
-const validPeriodIds = new Set(bibleJourney.map((period) => period.id));
+const validPeriodIds = new Set(bibleTimeline.map((period) => period.id));
 
 export type GuidedSlot = { started: boolean; completedDays: number[] };
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate, convert, publish, and validate Bible Journey story narrations.
+"""Generate, convert, publish, and validate Bible Timeline story narrations.
 
 Examples:
   python scripts/narration/period_narration.py --list
@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_DIR = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "src" / "data"
 INDEX_PATH = DATA_DIR / "index.json"
-TIMELINE_PATH = ROOT / "src" / "features" / "journeys" / "bibleJourney.ts"
+TIMELINE_PATH = ROOT / "src" / "features" / "timeline" / "bibleTimeline.ts"
 MANIFEST_PATH = SCRIPT_DIR / "period_narrations.json"
 OUTPUT_ROOT = ROOT / "narration" / "periods"
 GITHUB_REPOSITORY = "soundfaith/bible"
@@ -65,10 +65,10 @@ def read_json(path: Path) -> Any:
 def extract_timeline_periods() -> list[tuple[str, str, list[str]]]:
     """Read period IDs, titles, and story titles from the app to detect manifest drift."""
     source = TIMELINE_PATH.read_text(encoding="utf-8")
-    marker = "export const bibleJourney: JourneyPeriod[] = ["
+    marker = "export const bibleTimeline: TimelinePeriod[] = ["
     start = source.find(marker)
     if start < 0:
-        raise RuntimeError(f"Could not find bibleJourney array in {TIMELINE_PATH}")
+        raise RuntimeError(f"Could not find bibleTimeline array in {TIMELINE_PATH}")
     source = source[start + len(marker):]
     periods: list[tuple[str, str, list[str]]] = []
     depth = 0
@@ -130,13 +130,13 @@ def load_periods() -> list[dict[str, Any]]:
         (period_id, title) for period_id, title, _story_titles in source_periods
     ]:
         raise RuntimeError(
-            "Narration manifest period IDs/titles do not match src/features/journeys/bibleJourney.ts. "
+            "Narration manifest period IDs/titles do not match src/features/timeline/bibleTimeline.ts. "
             "Update scripts/narration/period_narrations.json to match the app timeline."
         )
     manifest_story_titles = [[story["title"] for story in period["stories"]] for period in periods]
     if manifest_story_titles != [story_titles for _period_id, _title, story_titles in source_periods]:
         raise RuntimeError(
-            "Narration manifest story titles/order do not match src/features/journeys/bibleJourney.ts. "
+            "Narration manifest story titles/order do not match src/features/timeline/bibleTimeline.ts. "
             "Update scripts/narration/period_narrations.json to match the app timeline."
         )
     return periods
@@ -448,7 +448,7 @@ def upload_github(periods: list[dict[str, Any]], voice: str, replace_existing: b
         message = (viewed.stderr or viewed.stdout).casefold()
         if "not found" not in message:
             raise RuntimeError(viewed.stderr.strip() or viewed.stdout.strip())
-        gh("release", "create", tag, "--repo", GITHUB_REPOSITORY, "--title", f"Bible Journey story narrations ({voice})", "--notes", f"Story narrations generated with Kokoro voice {voice}.", "--draft")
+        gh("release", "create", tag, "--repo", GITHUB_REPOSITORY, "--title", f"Bible Timeline story narrations ({voice})", "--notes", f"Story narrations generated with Kokoro voice {voice}.", "--draft")
         viewed = gh("release", "view", tag, "--repo", GITHUB_REPOSITORY, "--json", "isDraft,isImmutable,assets")
     release = json.loads(viewed.stdout)
     assets = {asset["name"]: int(asset.get("size", -1)) for asset in release.get("assets", [])}
@@ -520,10 +520,10 @@ def upload_archive(periods: list[dict[str, Any]], voice: str, identifier: str) -
         if name in existing:
             print(f"Already on Archive.org: {name}")
     metadata = {
-        "title": f"Soundfaith Bible Journey narration ({voice})",
+        "title": f"Soundfaith Bible Timeline narration ({voice})",
         "mediatype": "audio",
         "collection": "opensource_audio",
-        "description": "Narrated stories for the Soundfaith Bible Journey, using selected World English Bible (Updated) passages.",
+        "description": "Narrated stories for the Soundfaith Bible Timeline, using selected World English Bible (Updated) passages.",
         "language": "eng",
         "subject": ["Bible", "Bible timeline", "audio narration", "World English Bible"],
     }

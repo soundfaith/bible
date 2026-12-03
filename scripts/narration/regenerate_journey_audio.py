@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate changed Bible Journey story MP3s and replace their GitHub assets.
+"""Regenerate changed Bible Timeline story MP3s and replace their GitHub assets.
 
 Preview the affected stories with:
   python scripts/narration/regenerate_journey_audio.py --plan
@@ -185,7 +185,7 @@ def upload_and_validate(jobs: list[tuple[dict[str, Any], int, int, dict[str, Any
             raise RuntimeError(viewed.stderr.strip() or viewed.stdout.strip())
         gh(
             "release", "create", tag, "--repo", REPOSITORY,
-            "--title", f"Bible Journey story narrations ({voice})",
+            "--title", f"Bible Timeline story narrations ({voice})",
             "--notes", f"Story narrations generated with Kokoro voice {voice}.",
             "--draft",
         )

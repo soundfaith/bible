@@ -1,7 +1,7 @@
 import { findBook, resolveReference } from "@/features/mass-readings/readings";
-import type { JourneyStory } from "./bibleJourney";
+import type { TimelineStory } from "@/features/timeline/bibleTimeline";
 
-export function journeyStoryNarration(story: JourneyStory) {
+export function journeyStoryNarration(story: TimelineStory) {
   const sections = [story.title];
   const seen = new Set<string>();
   for (const reference of story.references) {

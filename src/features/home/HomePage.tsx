@@ -11,24 +11,25 @@ import { guidedJourneyDays, type GuidedJourneyId } from "@/features/journeys/gui
 import { journeyCadence, journeyCatalog, orderedJourneyList } from "@/features/journeys/journeyCatalog";
 import type { GuidedJourneyProgress } from "@/features/journeys/guidedJourneyProgress";
 import { getJourneyOverview } from "@/features/journeys/journeyOverview";
+import { bibleTimelineInfo, type TimelineOverview } from "@/features/timeline/timelineOverview";
 import { selectDailyRecommendation } from "@/features/daily";
 import { catechismEditions, catechismGroupHref } from "@/features/catechism/catechism";
 import { summaQuestionHref } from "@/features/summa/summa";
 import { narrationDescription, narrationProgress, type NarrationSnapshot, type NarrationTrack } from "@/platform/audio/NarratorButton";
 import { guidedJourneyTitles } from "@/platform/audio/audioPlaylists";
 import { useHeaderAutoHide } from "@/lib/useHeaderAutoHide";
-import type { PlayKind } from "@/features/listen";
+import type { PlayKind } from "@/features/browse";
 
 type HomePageProps = {
   onChoose: () => void;
   onCatechism: () => void;
   onSumma: () => void;
   onResume: () => void;
-  onContinueBibleJourney: () => void;
+  onContinueTimeline: () => void;
   onAllJourneys: () => void;
   onDaily: () => void;
   bible: { started: boolean; label: string };
-  bibleJourney: { completedIds: string[]; lastVisitedPeriodId: string | null };
+  timelineOverview: TimelineOverview;
   guidedJourney: Record<GuidedJourneyId, GuidedJourneyProgress>;
   streak: DailyStreakState;
   onOpenDaily: (item: DailyItem) => void;
@@ -51,7 +52,7 @@ function heroTitles(track: NarrationTrack) {
   return series ? { title: series, part: track.title } : { title: track.title, part: "" };
 }
 
-export function HomePage({ onChoose, onCatechism, onSumma, onResume, onContinueBibleJourney, onAllJourneys, onDaily, bible, bibleJourney, guidedJourney, streak, onOpenDaily, onShare, narration, onPlayHero, onPlay }: HomePageProps) {
+export function HomePage({ onChoose, onCatechism, onSumma, onResume, onContinueTimeline, onAllJourneys, onDaily, bible, timelineOverview, guidedJourney, streak, onOpenDaily, onShare, narration, onPlayHero, onPlay }: HomePageProps) {
   const [shareNote, setShareNote] = useState("");
   const [recommendationDismissed, setRecommendationDismissed] = useState(() => {
     try { return window.sessionStorage.getItem("home-recommendation-dismissed") === "1"; } catch { return false; }
@@ -64,7 +65,7 @@ export function HomePage({ onChoose, onCatechism, onSumma, onResume, onContinueB
   const massDone = done.includes("mass");
   const rosaryDone = done.includes("rosary");
   const saintsDone = done.includes("saints");
-  const journeyOverview = getJourneyOverview(guidedJourney, bibleJourney.completedIds, bibleJourney.lastVisitedPeriodId);
+  const journeyOverview = getJourneyOverview(guidedJourney);
   const featuredJourney = journeyOverview.featuredJourney;
   const featuredJourneyInfo = featuredJourney ? journeyCatalog[featuredJourney] : null;
   const routineCards = [
@@ -79,11 +80,14 @@ export function HomePage({ onChoose, onCatechism, onSumma, onResume, onContinueB
     { art: "catechism", title: "Baltimore Catechism", description: "Explore the Catholic faith by lesson and question.", action: "Browse lessons", onClick: onCatechism, play: "catechism" },
     { art: "summa", title: "Summa Theologiae", description: "Study St. Thomas Aquinas's enduring work of theology.", action: "Explore the Summa", onClick: onSumma, play: "summa" },
   ];
+  const timelineCard: { art: CardArtKey; title: string; description: string; action: string; onClick: () => void; play: PlayKind } = {
+    art: "bible-timeline", title: bibleTimelineInfo.title, description: bibleTimelineInfo.description, action: timelineOverview.active ? "Continue the timeline" : "Explore the timeline", onClick: onContinueTimeline, play: "bible-timeline",
+  };
 
   const guidedOverview = { freedom: journeyOverview.freedom, "no-worry": journeyOverview.noWorry, advent: journeyOverview.advent };
   const guidedTotal = (id: GuidedJourneyId) => guidedJourneyDays[id].length;
   const guidedDone = (id: GuidedJourneyId) => guidedJourney[id].completedDays.length;
-  const featuredGuidedId: GuidedJourneyId | null = featuredJourney && featuredJourney !== "bible" ? featuredJourney : null;
+  const featuredGuidedId: GuidedJourneyId | null = featuredJourney;
   const featuredGuidedOverview = featuredGuidedId ? guidedOverview[featuredGuidedId] : null;
   const journeyNextSteps = {
     "journey-freedom": {
@@ -103,14 +107,14 @@ export function HomePage({ onChoose, onCatechism, onSumma, onResume, onContinueB
       play: "no-worry" as const,
     },
     "journey-bible": {
-      art: journeyCatalog.bible.artwork,
-      title: journeyCatalog.bible.title,
-      description: journeyOverview.bible.resumePeriod
-        ? `Continue with ${journeyOverview.bible.resumePeriod.title} in the story of salvation.`
-        : journeyCatalog.bible.description,
-      action: "Continue Bible Journey",
-      onClick: onContinueBibleJourney,
-      play: "bible-journey" as const,
+      art: bibleTimelineInfo.artwork,
+      title: bibleTimelineInfo.title,
+      description: timelineOverview.resumePeriod
+        ? `Continue with ${timelineOverview.resumePeriod.title} in the story of salvation.`
+        : bibleTimelineInfo.description,
+      action: "Continue Bible Timeline",
+      onClick: onContinueTimeline,
+      play: "bible-timeline" as const,
     },
     "journey-advent": {
       art: journeyCatalog.advent.artwork,
@@ -121,7 +125,7 @@ export function HomePage({ onChoose, onCatechism, onSumma, onResume, onContinueB
       play: "advent" as const,
     },
   };
-  const recommendation = selectDailyRecommendation("home", streak, journeyOverview);
+  const recommendation = selectDailyRecommendation("home", streak, journeyOverview, timelineOverview);
   const routineByRecommendation = {
     mass: "mass",
     breviary: "breviary",
@@ -165,14 +169,14 @@ export function HomePage({ onChoose, onCatechism, onSumma, onResume, onContinueB
                   : routineCards.find((card) => card.routine === routineByRecommendation[recommendation])!;
   const hasPriorActivity = bible.started
     || Boolean(narration.track)
-    || bibleJourney.completedIds.length > 0
+    || timelineOverview.completedCount > 0
     || Object.values(guidedJourney).some((progress) => progress.started || progress.completedDays.length > 0)
     || streak.total > 0;
   const recommendationIcon = nextStepCard.play === "old-testament" || nextStepCard.play === "new-testament" || nextStepCard.play === "gospels"
     ? <BookOpen size={20} />
     : nextStepCard.play === "breviary" || nextStepCard.play === "rosary" || nextStepCard.play === "mass"
       ? <Heart size={20} />
-      : nextStepCard.play === "freedom" || nextStepCard.play === "no-worry" || nextStepCard.play === "advent" || nextStepCard.play === "bible-journey"
+      : nextStepCard.play === "freedom" || nextStepCard.play === "no-worry" || nextStepCard.play === "advent" || nextStepCard.play === "bible-timeline"
         ? <Sparkles size={20} />
         : <Headphones size={20} />;
   const dismissRecommendation = () => {
@@ -208,13 +212,13 @@ export function HomePage({ onChoose, onCatechism, onSumma, onResume, onContinueB
           </div>
         </section>
         <section className="feed-section feed-bleed"><p className="feed-eyebrow">{journeyOverview.hasActiveJourney ? "Current Journey" : "A Journey for You"}</p>
-          {featuredJourneyInfo ? <FeedCard
-            art={featuredJourneyInfo.artwork}
-            title={featuredJourneyInfo.title}
-            meta={featuredGuidedId ? `Day ${featuredGuidedOverview!.nextDay} of ${guidedTotal(featuredGuidedId)}` : `${journeyOverview.bible.completedCount} of ${journeyOverview.bible.totalCount} periods complete`}
-            progress={featuredGuidedId ? guidedDone(featuredGuidedId) / guidedTotal(featuredGuidedId) : journeyOverview.bible.totalCount ? journeyOverview.bible.completedCount / journeyOverview.bible.totalCount : 0}
-            onClick={() => onPlay(featuredJourney === "bible" ? "bible-journey" : featuredGuidedId!)}
-          /> : <FeedCard art="bible-journey" title="Return to Bible Journey" meta="Revisit the story of Scripture" onClick={() => onPlay("bible-journey")} />}
+          {featuredGuidedId && featuredGuidedOverview ? <FeedCard
+            art={featuredJourneyInfo!.artwork}
+            title={featuredJourneyInfo!.title}
+            meta={`Day ${featuredGuidedOverview.nextDay} of ${guidedTotal(featuredGuidedId)}`}
+            progress={guidedDone(featuredGuidedId) / guidedTotal(featuredGuidedId)}
+            onClick={() => onPlay(featuredGuidedId)}
+          /> : <FeedCard art="bible-timeline" title={`Return to ${bibleTimelineInfo.title}`} meta="Revisit the story of Scripture" onClick={() => onPlay("bible-timeline")} />}
         </section>
         <section className="feed-section"><p className="feed-eyebrow">Recommended</p>
           <div className="feed-carousel">
@@ -264,7 +268,7 @@ export function HomePage({ onChoose, onCatechism, onSumma, onResume, onContinueB
           <h2 id="current-journey-title">{journeyOverview.hasActiveJourney ? "Keep walking, one day at a time." : featuredJourney ? "A little more peace, one day at a time." : "Choose your next journey."}</h2>
         </div>
         <button className="landing-journey-card" type="button" onClick={() => {
-          window.location.hash = featuredJourney === "bible" ? "#/journey" : `#/journeys/${featuredJourney ?? "advent"}`;
+          window.location.hash = `#/journeys/${featuredJourney ?? "advent"}`;
         }}>
           <CardArt art={featuredJourneyInfo?.artwork ?? journeyCatalog.advent.artwork} mode="cover" />
           <span className="landing-journey-copy">
@@ -277,19 +281,10 @@ export function HomePage({ onChoose, onCatechism, onSumma, onResume, onContinueB
               <progress value={guidedDone(featuredGuidedId)} max={guidedTotal(featuredGuidedId)} aria-label={`${guidedDone(featuredGuidedId)} of ${guidedTotal(featuredGuidedId)} days complete`} />
               <span className="text-link">Open this journey <ArrowRight size={15} /></span>
             </> : <>
-              {featuredJourneyInfo ? <>
-                <span className="eyebrow">{journeyOverview.bible.active ? "In progress" : "Featured journey"}</span>
-                <strong>{featuredJourneyInfo.title}</strong>
-                <span>{journeyOverview.bible.resumePeriod ? `Continue with ${journeyOverview.bible.resumePeriod.title} in the story of salvation.` : featuredJourneyInfo.description}</span>
-                <span className="landing-journey-day">Recommended cadence: {journeyCadence("bible")}</span>
-                <span className="landing-journey-day">{journeyOverview.bible.completedCount} of {journeyOverview.bible.totalCount} periods complete</span>
-                <span className="text-link">Open Bible Journey <ArrowRight size={15} /></span>
-              </> : <>
-                <span className="eyebrow">All journeys complete</span>
-                <strong>Revisit a guided journey</strong>
-                <span>Return to a journey's day list and continue at your own pace.</span>
-                <span className="text-link">Browse Advent days <ArrowRight size={15} /></span>
-              </>}
+              <span className="eyebrow">All journeys complete</span>
+              <strong>Revisit a guided journey</strong>
+              <span>Return to a journey's day list and continue at your own pace.</span>
+              <span className="text-link">Browse Advent days <ArrowRight size={15} /></span>
             </>}
           </span>
         </button>
@@ -310,7 +305,7 @@ export function HomePage({ onChoose, onCatechism, onSumma, onResume, onContinueB
           <h2 id="formation-title">Grow in understanding.</h2>
         </div>
         <div className="landing-card-grid landing-formation-grid">
-          {formationCards.map(({ art, title, description, action, onClick }) => (
+          {[formationCards[0], timelineCard, ...formationCards.slice(1)].map(({ art, title, description, action, onClick }) => (
             <button className="landing-card" key={title} type="button" aria-label={`${title}: ${action}`} onClick={onClick}>
               <CardArt art={art} />
               <div className="landing-card-copy"><h3>{title}</h3><p>{description}</p><span className="text-link">{action} <ArrowRight size={15} /></span></div>
@@ -344,7 +339,7 @@ export function HomePage({ onChoose, onCatechism, onSumma, onResume, onContinueB
           <button className="button button-outline" type="button" onClick={onAllJourneys}>More journeys <ArrowRight size={15} /></button>
         </div>
         <div className="landing-explore-grid">
-          {orderedJourneyList.filter((journey) => journey.id !== featuredJourney && journey.id !== "the-art-of-quiet").map((journey) => {
+          {orderedJourneyList.filter((journey) => journey.id !== featuredJourney).slice(0, 4).map((journey) => {
             if (!journey.available) {
               return (
                 <article className="landing-card landing-card--coming-soon" key={journey.id}>
@@ -353,12 +348,11 @@ export function HomePage({ onChoose, onCatechism, onSumma, onResume, onContinueB
                 </article>
               );
             }
-            const onSelect = () => { window.location.hash = journey.id === "bible" ? "#/journey" : `#/journeys/${journey.id}`; };
-            const action = journey.id === "bible" ? "Explore Bible Journey" : "View journey days";
+            const onSelect = () => { window.location.hash = `#/journeys/${journey.id}`; };
             return (
               <button className="landing-card" type="button" key={journey.id} onClick={onSelect}>
                 <CardArt art={journey.artwork} />
-                <div className="landing-card-copy"><h3>{journey.title}</h3><p>{journey.description}</p><p>Recommended cadence: {journeyCadence(journey.id)}</p><span className="text-link">{action} <ArrowRight size={15} /></span></div>
+                <div className="landing-card-copy"><h3>{journey.title}</h3><p>{journey.description}</p><p>Recommended cadence: {journeyCadence(journey.id)}</p><span className="text-link">View journey days <ArrowRight size={15} /></span></div>
               </button>
             );
           })}

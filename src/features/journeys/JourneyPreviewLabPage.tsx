@@ -11,7 +11,7 @@ import {
   TreePine,
   CheckCircle2,
 } from "lucide-react";
-import { bibleJourney } from "./bibleJourney";
+import { bibleTimeline } from "@/features/timeline/bibleTimeline";
 import {
   JourneyPeriodArtwork,
   getSavedJourneyTheme,
@@ -84,8 +84,8 @@ export function JourneyPreviewLabPage() {
     <main className="journey-page artwork-lab-page section-wrap">
       {/* Navigation */}
       <nav className="journey-detail-nav" aria-label="Lab navigation">
-        <a className="button button-outline" href="#/journey">
-          <ArrowLeft size={16} /> Back to journey
+        <a className="button button-outline" href="#/timeline">
+          <ArrowLeft size={16} /> Back to timeline
         </a>
         <a className="journey-artwork-link" href="#/">
           Return to home <ArrowRight size={14} />
@@ -206,11 +206,11 @@ export function JourneyPreviewLabPage() {
               className="button button-coral lab-apply-button"
               onClick={handleApplyAll}
             >
-              <CheckCircle2 size={16} /> Apply Theme to Bible Journey
+              <CheckCircle2 size={16} /> Apply Theme to Bible Timeline
             </button>
             {appliedNotice && (
               <span className="lab-applied-toast" role="status">
-                ✓ {themeMeta[theme].label} theme applied to Bible Journey!
+                ✓ {themeMeta[theme].label} theme applied to Bible Timeline!
               </span>
             )}
           </div>
@@ -220,7 +220,7 @@ export function JourneyPreviewLabPage() {
         <div className="lab-quick-jump">
           <span className="lab-quick-jump-label">Jump to period:</span>
           <div className="lab-quick-jump-links">
-            {bibleJourney.map((period, index) => (
+            {bibleTimeline.map((period, index) => (
               <a
                 key={period.id}
                 href={`#period-lab-${period.id}`}
@@ -238,7 +238,7 @@ export function JourneyPreviewLabPage() {
         {viewMode === "compare" ? (
           /* SIDE BY SIDE COMPARISON VIEW */
           <div className="artwork-lab-compare-list">
-            {bibleJourney.map((period, index) => (
+            {bibleTimeline.map((period, index) => (
               <article
                 className="lab-compare-card"
                 key={period.id}
@@ -277,9 +277,9 @@ export function JourneyPreviewLabPage() {
                   </p>
                   <a
                     className="journey-artwork-link"
-                    href={`#/journey/${period.id}`}
+                    href={`#/timeline/${period.id}`}
                   >
-                    View in Journey <ArrowRight size={14} />
+                    View in Timeline <ArrowRight size={14} />
                   </a>
                 </div>
               </article>
@@ -290,7 +290,7 @@ export function JourneyPreviewLabPage() {
           <div
             className={`artwork-lab-grid ${viewMode === "panoramic" ? "artwork-lab-grid--panoramic" : "artwork-lab-grid--cards"}`}
           >
-            {bibleJourney.map((period, index) => {
+            {bibleTimeline.map((period, index) => {
               const activeVariant = perPeriodVariant[period.id] ?? variant;
               return (
                 <article
@@ -325,7 +325,7 @@ export function JourneyPreviewLabPage() {
                     <p className="lab-art-prompt-text">{period.artPrompt}</p>
                     <a
                       className="text-link lab-journey-link"
-                      href={`#/journey/${period.id}`}
+                      href={`#/timeline/${period.id}`}
                     >
                       Explore period <ArrowRight size={14} />
                     </a>
@@ -353,8 +353,8 @@ export function JourneyPreviewLabPage() {
             >
               <CheckCircle2 size={16} /> Apply {themeMeta[theme].label} Theme
             </button>
-            <a className="button button-outline" href="#/journey">
-              Open Bible Journey <ArrowRight size={16} />
+            <a className="button button-outline" href="#/timeline">
+              Open Bible Timeline <ArrowRight size={16} />
             </a>
           </div>
         </div>

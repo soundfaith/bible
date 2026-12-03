@@ -12,14 +12,15 @@ import { AppRoutes } from "./app/router";
 import { breviaryIntroText, isBibleArt, journeyIntroText, type BibleArt } from "./app/audio";
 import { AppOverlays } from "./app/overlays";
 import { MobileBottomNav, SiteFooter, SiteHeader } from "./app/layout";
-import { readBreviaryHour, readGuidedJourney, readJourneyPeriodId, readJourneyStoryAnchor, readRoute, readRosaryMysteryIndex, readSaintSlug, type Route } from "./app/routing";
+import { readBreviaryHour, readGuidedJourney, readTimelinePeriodId, readJourneyStoryAnchor, readRoute, readRosaryMysteryIndex, readSaintSlug, type Route } from "./app/routing";
 import { useReaderFontSize, useTheme, useVoicePreference } from "./app/preferences";
 import { journeyStoryNarration } from "@/features/journeys";
 import { bibleBooks, getChapter, getChapterCount, getLastReading, type ReadingPosition } from "@/features/bible";
 import { buildRosarySequence, type RosaryMode } from "@/features/rosary/rosary";
 import { assembleBreviary, breviaryNarrationText, isBreviaryHour, type BreviaryHour } from "@/features/breviary/breviary";
 import { useScrollReveal } from "./lib/reveal";
-import { bibleJourney } from "@/features/journeys/bibleJourney";
+import { bibleTimeline } from "@/features/timeline/bibleTimeline";
+import { getTimelineOverview } from "@/features/timeline/timelineOverview";
 import { getJourneyOverview } from "@/features/journeys/journeyOverview";
 import { breviaryIntroAudioUrls, journeyIntroAudioUrls, journeyStoryAudioUrls, narrationAudioUrlsFor, rosaryAudioUrlsFor } from "@/platform/audio/narrationAudio";
 import { getTodaysMassReading } from "@/features/mass-readings";
@@ -76,7 +77,7 @@ export default function App() {
   const [route, setRoute] = useState<Route>(readRoute);
   const [saintSlug, setSaintSlug] = useState<string>(readSaintSlug);
   const [rosaryMysteryIndex, setRosaryMysteryIndex] = useState<number>(readRosaryMysteryIndex);
-  const [journeyPeriodId, setJourneyPeriodId] = useState<string | null>(readJourneyPeriodId);
+  const [journeyPeriodId, setJourneyPeriodId] = useState<string | null>(readTimelinePeriodId);
   const [journeyStoryAnchor, setJourneyStoryAnchor] = useState<string | null>(readJourneyStoryAnchor);
   const [guidedJourneyRoute, setGuidedJourneyRoute] = useState(readGuidedJourney);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -209,7 +210,7 @@ export default function App() {
     });
   };
   const journeyPlayback = (periodIndex: number, storyIndex: number) => {
-    const period = bibleJourney[periodIndex];
+    const period = bibleTimeline[periodIndex];
     if (storyIndex === JOURNEY_INTRO_INDEX) {
       return { text: journeyIntroText(period.id), audioUrls: journeyIntroAudioUrls(periodIndex, voicePreferenceRef.current) };
     }
@@ -217,7 +218,7 @@ export default function App() {
     return { text, audioUrls: journeyStoryAudioUrls(periodIndex, storyIndex, voicePreferenceRef.current) };
   };
   const journeyTimelineFor = (periodIndex: number, storyIndex: number, start?: PartStart): NarrationTimeline => {
-    const period = bibleJourney[periodIndex];
+    const period = bibleTimeline[periodIndex];
     const indices = [JOURNEY_INTRO_INDEX, ...period.stories.map((_, index) => index)];
     return {
       parts: indices.map((index) => {
@@ -230,8 +231,8 @@ export default function App() {
     };
   };
   const playJourneyStory = (periodId: string, storyIndex: number, shouldPlay: boolean, start?: PartStart) => {
-    const periodIndex = bibleJourney.findIndex((period) => period.id === periodId);
-    const period = bibleJourney[periodIndex];
+    const periodIndex = bibleTimeline.findIndex((period) => period.id === periodId);
+    const period = bibleTimeline[periodIndex];
     if (!period || storyIndex < JOURNEY_INTRO_INDEX || storyIndex >= period.stories.length) return;
     const { text, audioUrls } = journeyPlayback(periodIndex, storyIndex);
     const playing = shouldPlay && !start?.paused;
@@ -249,7 +250,7 @@ export default function App() {
         finishJourneyStory,
         () => failJourneyAudio(periodId, storyIndex),
         voicePreferenceRef.current,
-        { title: storyIndex < 0 ? `${period.title}: Introduction` : period.stories[storyIndex].title, path: `#/journey/${period.id}`, art: "bible-journey", sequence: { kind: "bible-journey", periodId, storyIndex }, timeline: journeyTimelineFor(periodIndex, storyIndex, start), next: period.stories[storyIndex + 1] ? { title: period.stories[storyIndex + 1].title, path: `#/journey/${period.id}?story=story-${period.id}-${storyIndex + 1}` } : bibleJourney[periodIndex + 1] ? { title: `${bibleJourney[periodIndex + 1].title}: Introduction`, path: `#/journey/${bibleJourney[periodIndex + 1].id}` } : undefined },
+        { title: storyIndex < 0 ? `${period.title}: Introduction` : period.stories[storyIndex].title, path: `#/timeline/${period.id}`, art: "bible-timeline", sequence: { kind: "bible-timeline", periodId, storyIndex }, timeline: journeyTimelineFor(periodIndex, storyIndex, start), next: period.stories[storyIndex + 1] ? { title: period.stories[storyIndex + 1].title, path: `#/timeline/${period.id}?story=story-${period.id}-${storyIndex + 1}` } : bibleTimeline[periodIndex + 1] ? { title: `${bibleTimeline[periodIndex + 1].title}: Introduction`, path: `#/timeline/${bibleTimeline[periodIndex + 1].id}` } : undefined },
       );
       if (!started) {
         failJourneyAudio(periodId, storyIndex);
@@ -265,11 +266,11 @@ export default function App() {
       return;
     }
     if (current.periodId === journeyPeriodId && current.status === "paused") {
-      const periodIndex = bibleJourney.findIndex((period) => period.id === journeyPeriodId);
+      const periodIndex = bibleTimeline.findIndex((period) => period.id === journeyPeriodId);
       if (periodIndex < 0) return;
       const { text, audioUrls } = journeyPlayback(periodIndex, current.storyIndex);
       const saved = getNarrationSnapshot();
-      const matching = saved.track?.sequence?.kind === "bible-journey" && saved.track.sequence.periodId === journeyPeriodId && saved.track.sequence.storyIndex === current.storyIndex;
+      const matching = saved.track?.sequence?.kind === "bible-timeline" && saved.track.sequence.periodId === journeyPeriodId && saved.track.sequence.storyIndex === current.storyIndex;
       const started = resumeSpeaking(
         matching ? saved.text : text,
         audioUrls,
@@ -303,13 +304,13 @@ export default function App() {
   // Completes the period when its final story ends; the callback is captured at playback start, so it reads state through refs and storage.
   const finishJourneyStory = () => {
     const current = journeyAudioStateRef.current;
-    const period = bibleJourney.find((item) => item.id === current.periodId);
+    const period = bibleTimeline.find((item) => item.id === current.periodId);
     if (period && current.storyIndex === period.stories.length - 1) completeJourneyPeriod(period.id);
     advanceJourneyAudio();
   };
   const advanceJourneyAudio = () => {
     const current = journeyAudioStateRef.current;
-    const period = bibleJourney.find((item) => item.id === current.periodId);
+    const period = bibleTimeline.find((item) => item.id === current.periodId);
     if (!period) return;
     const nextStoryIndex = current.storyIndex + 1;
     if (nextStoryIndex >= period.stories.length) {
@@ -556,7 +557,7 @@ export default function App() {
       const sequence = getNarrationSnapshot().track?.sequence;
       if (!sequence) return;
       const start = { seconds, paused };
-      if (sequence.kind === "bible-journey") {
+      if (sequence.kind === "bible-timeline") {
         playJourneyStory(sequence.periodId, partIndex - 1, true, start);
       } else if (sequence.kind === "rosary") {
         playRosaryClip(partIndex, false, undefined, start);
@@ -569,8 +570,8 @@ export default function App() {
   useEffect(() => {
     const sequence = getNarrationSnapshot().track?.sequence;
     if (!sequence) return;
-    if (sequence.kind === "bible-journey") {
-      const period = bibleJourney.find((item) => item.id === sequence.periodId);
+    if (sequence.kind === "bible-timeline") {
+      const period = bibleTimeline.find((item) => item.id === sequence.periodId);
       if (!period || !Number.isInteger(sequence.storyIndex) || sequence.storyIndex < -1 || sequence.storyIndex >= period.stories.length) return;
       updateJourneyAudio({ periodId: period.id, storyIndex: sequence.storyIndex, status: "paused", error: null });
       setNarrationCompletionHandler(finishJourneyStory);
@@ -611,7 +612,7 @@ export default function App() {
       setSaintSlug(readSaintSlug());
       setRosaryMysteryIndex(readRosaryMysteryIndex());
       setBreviaryHour(readBreviaryHour());
-      setJourneyPeriodId(readJourneyPeriodId());
+      setJourneyPeriodId(readTimelinePeriodId());
       setJourneyStoryAnchor(readJourneyStoryAnchor());
       setGuidedJourneyRoute(readGuidedJourney());
       setMenuOpen(false);
@@ -622,7 +623,7 @@ export default function App() {
     return () => window.removeEventListener("hashchange", change);
   }, []);
   useEffect(() => {
-    if (route !== "journey" || !journeyStoryAnchor) return;
+    if (route !== "timeline" || !journeyStoryAnchor) return;
     const frame = window.requestAnimationFrame(() => {
       document.getElementById(journeyStoryAnchor)?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -650,7 +651,7 @@ export default function App() {
     }
     const sync = (status: JourneyAudioStatus) => status === "idle" ? status : current.status;
     setJourneyAudio((state) => {
-      const next = current.track?.art === "bible-journey" ? { ...state, status: sync(state.status) } : INITIAL_JOURNEY_AUDIO;
+      const next = current.track?.art === "bible-timeline" ? { ...state, status: sync(state.status) } : INITIAL_JOURNEY_AUDIO;
       journeyAudioStateRef.current = next;
       return next;
     });
@@ -678,8 +679,9 @@ export default function App() {
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
   }, [menuOpen]);
-  const journeyOverview = getJourneyOverview(guidedJourneyProgress, journeyProgress.completedIds, lastJourneyPeriodId);
-  const { openReader, resumeJourney, openJourneyRecommendation, openCurrentBreviary, openDailyItem, openPicker, openBibleBooks, openMassReference } = useAppNavigation({
+  const journeyOverview = getJourneyOverview(guidedJourneyProgress);
+  const timelineOverview = getTimelineOverview(journeyProgress.completedIds, lastJourneyPeriodId);
+  const { openReader, resumeTimeline, openJourneyRecommendation, openCurrentBreviary, openDailyItem, openPicker, openBibleBooks, openMassReference } = useAppNavigation({
     readingPosition,
     setReadingPosition,
     setHighlightVerse,
@@ -687,6 +689,7 @@ export default function App() {
     setMassDate,
     setBreviaryDate,
     journeyOverview,
+    timelineOverview,
   });
   const journeyAudioForPage =
     journeyPeriodId && journeyAudio.periodId === journeyPeriodId ? journeyAudio : INITIAL_JOURNEY_AUDIO;
@@ -703,19 +706,19 @@ export default function App() {
   const rosarySegmentProgress = rosaryActiveSegment && rosarySegmentClipCount > 0
     ? (rosaryAudioForPage.clipIndex - rosaryActiveSegment.firstClipIndex + journeyStoryProgress) / rosarySegmentClipCount
     : 0;
-  const isJourneyDetail = route === "journey" && Boolean(journeyPeriodId);
+  const isJourneyDetail = route === "timeline" && Boolean(journeyPeriodId);
   const journeyIntroActive = isJourneyDetail && journeyAudioForPage.storyIndex === JOURNEY_INTRO_INDEX && journeyAudioForPage.status !== "idle";
   const isBreviaryDetail = route === "breviary" && breviaryDay !== null;
   const isRosaryDetail = route === "rosary-prayer";
   const breviaryIntroActive = isBreviaryDetail && breviaryAudioForPage.segmentIndex === BREVIARY_INTRO_INDEX && breviaryAudioForPage.status !== "idle";
   const playerIntroSkip = activeSequence?.kind === "breviary" && breviaryAudio.segmentIndex === BREVIARY_INTRO_INDEX && breviaryAudio.status !== "idle"
     ? skipBreviaryIntro
-    : activeSequence?.kind === "bible-journey" && journeyAudio.periodId === activeSequence.periodId && journeyAudio.storyIndex === JOURNEY_INTRO_INDEX && journeyAudio.status !== "idle"
+    : activeSequence?.kind === "bible-timeline" && journeyAudio.periodId === activeSequence.periodId && journeyAudio.storyIndex === JOURNEY_INTRO_INDEX && journeyAudio.status !== "idle"
       ? skipJourneyIntro
       : undefined;
   const journeyDesktopProgress = isJourneyDetail ? <JourneyNarrationProgress
     className="narration-progress-desktop narration-progress-centered"
-    storyCount={bibleJourney.find((period) => period.id === journeyPeriodId)?.stories.length ?? 0}
+    storyCount={bibleTimeline.find((period) => period.id === journeyPeriodId)?.stories.length ?? 0}
     activeStoryIndex={Math.max(0, journeyAudioForPage.storyIndex)}
     activeStoryProgress={journeyIntroActive ? 0 : journeyStoryProgress}
     status={journeyAudioForPage.status}
@@ -753,6 +756,7 @@ export default function App() {
     readingPosition,
     setPlayerOpen,
     journeyOverview,
+    timelineOverview,
     dailyStreak,
     rosaryMode,
     advanceNarration,
@@ -764,7 +768,7 @@ export default function App() {
     playBreviaryIntro,
     markGuidedDayPlayed,
   });
-  const recommendation = (page: RecommendationPage) => renderDailyRecommendation(page, { dailyStreak, journeyOverview, setMassDate, openCurrentBreviary, openJourneyRecommendation, openMassReference, playListening });
+  const recommendation = (page: RecommendationPage) => renderDailyRecommendation(page, { dailyStreak, journeyOverview, timelineOverview, setMassDate, openCurrentBreviary, openJourneyRecommendation, openMassReference, playListening });
   const activeRosaryPrayerGroupId = rosaryAudioForPage.status === "idle" ? null : rosaryClipsRef.current[rosaryAudioForPage.clipIndex]?.groupId ?? null;
   return (
     <div className={route === "read" ? "app-shell app-shell--reader" : "app-shell"}>
@@ -789,6 +793,7 @@ export default function App() {
         setPlayerOpen={setPlayerOpen}
         dailyStreak={dailyStreak}
         journeyOverview={journeyOverview}
+        timelineOverview={timelineOverview}
         readingPosition={readingPosition}
         setReadingPosition={setReadingPosition}
         highlightVerse={highlightVerse}
@@ -805,7 +810,7 @@ export default function App() {
         openBibleBooks={openBibleBooks}
         openMassReference={openMassReference}
         openDailyItem={openDailyItem}
-        resumeJourney={resumeJourney}
+        resumeTimeline={resumeTimeline}
         massDate={massDate}
         setMassDate={setMassDate}
         breviaryHour={breviaryHour}
@@ -850,7 +855,7 @@ export default function App() {
       {narration.error && <div className="audio-error" role="alert">{narration.error}<button type="button" onClick={dismissNarrationError} aria-label="Dismiss audio error"><X size={16} /></button></div>}
       {(playerOpen || playerClosing) && getNarrationSnapshot().track && <AudioPlayer narration={getNarrationSnapshot()} closing={!playerOpen} onClose={() => setPlayerOpen(false)} onToggle={toggleActiveNarration} onSelectEpisode={(index) => {
         const track = getNarrationSnapshot().track;
-        if (track?.sequence?.kind === "bible-journey") playJourneyStory(track.sequence.periodId, index - 1, true);
+        if (track?.sequence?.kind === "bible-timeline") playJourneyStory(track.sequence.periodId, index - 1, true);
         else if (track?.sequence?.kind === "rosary") selectRosarySegment(index);
         else if (track && isBibleArt(track.art)) {
           const bookId = new URLSearchParams(track.path.split("?")[1] ?? "").get("book");
@@ -883,7 +888,7 @@ export default function App() {
         onOpenDailyRoutine={openDailyRoutine}
       />
       <SiteFooter />
-      <AppOverlays modal={modal} setModal={setModal} onOpenVerse={(bookId, chapter, verse) => openReader({ bookId, chapter }, verse)} chatLauncherHidden={playerOpen || route === "home" || route === "listen"} />
+      <AppOverlays modal={modal} setModal={setModal} onOpenVerse={(bookId, chapter, verse) => openReader({ bookId, chapter }, verse)} chatLauncherHidden={playerOpen || route === "home" || route === "browse"} />
     </div>
   );
 }

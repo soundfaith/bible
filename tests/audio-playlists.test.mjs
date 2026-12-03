@@ -16,7 +16,7 @@ before(async () => {
   playlists = await server.ssrLoadModule("/src/platform/audio/audioPlaylists.ts");
   editions = (await server.ssrLoadModule("/src/features/catechism/catechism.ts")).catechismEditions;
   readings = await server.ssrLoadModule("/src/features/mass-readings/readings.ts");
-  journey = (await server.ssrLoadModule("/src/features/journeys/bibleJourney.ts")).bibleJourney;
+  journey = (await server.ssrLoadModule("/src/features/timeline/bibleTimeline.ts")).bibleTimeline;
   narration = await server.ssrLoadModule("/src/features/journeys/journeyNarration.ts");
   breviary = await server.ssrLoadModule("/src/features/breviary/breviary.ts");
 });
@@ -57,7 +57,7 @@ test("Summa advances across questions without crossing parts", () => {
   assert.equal(playlists.nextSummaArticle(questions, second, second.articles[0]), undefined);
 });
 
-test("Bible Journey transcripts match the narration manifest and include spoken introductions", async () => {
+test("Bible Timeline transcripts match the narration manifest and include spoken introductions", async () => {
   const manifest = JSON.parse(await readFile(new URL("../scripts/narration/period_narrations.json", import.meta.url), "utf8"));
   for (const [index, period] of journey.entries()) {
     assert.equal(period.id, manifest.periods[index].id);

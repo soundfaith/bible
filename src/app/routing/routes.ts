@@ -1,12 +1,12 @@
 import { resolveJourneyPeriodId } from "@/features/journeys/journeyArtwork";
 import { guidedJourneyDays, isGuidedJourneyId, type GuidedJourneyId } from "@/features/journeys/guidedJourneys";
 
-export type Route = "home" | "listen" | "daily" | "read" | "bible" | "mass" | "bookmarks" | "library" | "about" | "journeys" | "journey" | "guided-journey" | "journey-artwork" | "breviary" | "rosary" | "rosary-prayer" | "saints" | "saint-profile" | "catechism" | "summa";
+export type Route = "home" | "browse" | "daily" | "read" | "bible" | "mass" | "bookmarks" | "library" | "about" | "journeys" | "timeline" | "guided-journey" | "journey-artwork" | "breviary" | "rosary" | "rosary-prayer" | "saints" | "saint-profile" | "catechism" | "summa";
 
 export function readRoute(): Route {
   const path = window.location.hash.replace(/^#\/?/, "").split("?")[0].replace(/\/+$/, "");
   return path === "journey-artwork" ? "journey-artwork"
-    : path === "listen" ? "listen"
+    : path === "browse" ? "browse"
     : path === "journeys" ? "journeys"
     : path === "daily" ? "daily"
     : path.startsWith("journeys/") ? "guided-journey"
@@ -17,10 +17,15 @@ export function readRoute(): Route {
     : path.startsWith("saints/") ? "saint-profile"
     : path === "saints" ? "saints"
     : path === "breviary" || path.startsWith("breviary/") ? "breviary"
-    : path.startsWith("journey/") ? "journey"
-    : path === "read" || path === "bible" || path === "mass" || path === "bookmarks" || path === "library" || path === "about" || path === "journey"
+    : isTimelinePath(path) ? "timeline"
+    : path === "read" || path === "bible" || path === "mass" || path === "bookmarks" || path === "library" || path === "about"
       ? path
     : "home";
+}
+
+// `journey/` is the pre-rename prefix; it stays readable so existing bookmarks keep working.
+function isTimelinePath(path: string) {
+  return path === "timeline" || path.startsWith("timeline/") || path === "journey" || path.startsWith("journey/");
 }
 
 export function readSaintSlug() {
@@ -29,13 +34,15 @@ export function readSaintSlug() {
   try { return decodeURIComponent(path.slice("saints/".length)); } catch { return path.slice("saints/".length); }
 }
 
-export function readJourneyPeriodId() {
+export function readTimelinePeriodId() {
   const path = window.location.hash.replace(/^#\/?/, "").split("?")[0].replace(/\/+$/, "");
-  if (!path.startsWith("journey/")) return null;
+  const prefix = path.startsWith("timeline/") ? "timeline/" : path.startsWith("journey/") ? "journey/" : null;
+  if (!prefix) return null;
+  const segment = path.slice(prefix.length);
   try {
-    return resolveJourneyPeriodId(decodeURIComponent(path.slice("journey/".length)));
+    return resolveJourneyPeriodId(decodeURIComponent(segment));
   } catch {
-    return resolveJourneyPeriodId(path.slice("journey/".length));
+    return resolveJourneyPeriodId(segment);
   }
 }
 

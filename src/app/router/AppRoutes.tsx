@@ -1,7 +1,8 @@
 import { lazy, Suspense, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { DailyPage, type RecommendationPage } from "@/features/daily";
 import { HomePage } from "@/features/home";
-import { JourneysPage, NoWorryJourneyPage, GuidedJourneyLibraryPage, BibleJourneyLibrary, BibleJourneyPage, JourneyArtworkPage } from "@/features/journeys";
+import { JourneysPage, NoWorryJourneyPage, GuidedJourneyLibraryPage, JourneyArtworkPage } from "@/features/journeys";
+import { BibleTimelineLibrary, BibleTimelinePage } from "@/features/timeline/BibleTimelinePage";
 import { AboutPage } from "@/pages/AboutPage";
 import { BibleBooksPage, ChapterPage, bibleBooks, hasOpenedBible, type ReadingPosition } from "@/features/bible";
 import { MassReadingPage } from "@/features/mass-readings";
@@ -11,9 +12,10 @@ import type { RosaryMode } from "@/features/rosary/rosary";
 import { breviaryDayInfo, type assembleBreviary } from "@/features/breviary/breviary";
 import { BookmarksPage, isVerseBookmark } from "@/features/bookmarks";
 import { ReferencePage } from "@/pages/ReferencePage";
-import { ListenPage, type PlayKind } from "@/features/listen";
+import { BrowsePage, type PlayKind } from "@/features/browse";
 import type { NarrationSnapshot, NarrationTrack } from "@/platform/audio/NarratorButton";
 import type { getJourneyOverview } from "@/features/journeys/journeyOverview";
+import type { TimelineOverview } from "@/features/timeline/timelineOverview";
 import type { GuidedJourneyId } from "@/features/journeys/guidedJourneys";
 import type { DailyStreak } from "../daily";
 import type { useJourneyAppState } from "../journeys";
@@ -42,6 +44,7 @@ export type AppRoutesProps = {
   setPlayerOpen: (open: boolean) => void;
   dailyStreak: DailyStreak;
   journeyOverview: ReturnType<typeof getJourneyOverview>;
+  timelineOverview: TimelineOverview;
   // Bible
   readingPosition: ReadingPosition;
   setReadingPosition: Dispatch<SetStateAction<ReadingPosition>>;
@@ -61,7 +64,7 @@ export type AppRoutesProps = {
   openBibleBooks: Navigation["openBibleBooks"];
   openMassReference: Navigation["openMassReference"];
   openDailyItem: Navigation["openDailyItem"];
-  resumeJourney: Navigation["resumeJourney"];
+  resumeTimeline: Navigation["resumeTimeline"];
   // Mass
   massDate: string;
   setMassDate: Dispatch<SetStateAction<string>>;
@@ -113,10 +116,10 @@ export type AppRoutesProps = {
 // Chooses the page for the current route. All state and audio control stays with the caller.
 export function AppRoutes(props: AppRoutesProps) {
   const {
-    route, recommendation, voicePreference, narration, setPlayerOpen, dailyStreak, journeyOverview,
+    route, recommendation, voicePreference, narration, setPlayerOpen, dailyStreak, journeyOverview, timelineOverview,
     readingPosition, setReadingPosition, highlightVerse, bibleTrack, advanceNarration,
     bookmarks, bookmarkCategories, isBookmarked, isChapterBookmarked, toggleBookmark, removeBookmark, removeBookmarkCategory,
-    openReader, openBibleBooks, openMassReference, openDailyItem, resumeJourney,
+    openReader, openBibleBooks, openMassReference, openDailyItem, resumeTimeline,
     massDate, setMassDate,
     breviaryHour, breviaryDate, setBreviaryDate, breviaryDay, breviaryAudioForPage, breviaryDesktopProgress, toggleBreviaryAudio, selectBreviarySegment, skipBreviaryIntro,
     rosaryMysteryIndex, rosaryMode, changeRosaryMode, rosaryAudioForPage, activeRosaryPrayerGroupId, activeRosaryBeadIndex, rosaryDesktopProgress, toggleRosaryAudio, selectRosarySegment,
@@ -222,20 +225,17 @@ export function AppRoutes(props: AppRoutesProps) {
     ) : route === "journeys" ? (
       <JourneysPage
         guidedProgress={guidedJourneyProgress}
-        bibleCompletedIds={journeyProgress.completedIds}
-        lastVisitedPeriodId={lastJourneyPeriodId}
         onSelectJourney={(id) => {
-          window.location.hash = id === "bible" ? "#/journey" : `#/journeys/${id}`;
+          window.location.hash = `#/journeys/${id}`;
         }}
-        onContinueBibleJourney={resumeJourney}
         nextStep={recommendation("journey")}
       />
-    ) : route === "listen" ? (
-      <ListenPage narration={narration} onPlay={(kind) => { void playListening(kind); }} />
+    ) : route === "browse" ? (
+      <BrowsePage narration={narration} onPlay={(kind) => { void playListening(kind); }} />
     ) : route === "daily" ? (
       <DailyPage streak={dailyStreak} onOpenDaily={openDailyItem} />
-    ) : route === "journey" ? journeyPeriodId ? (
-      <BibleJourneyPage
+    ) : route === "timeline" ? journeyPeriodId ? (
+      <BibleTimelinePage
         periodId={journeyPeriodId}
         completedIds={journeyProgress.completedIds}
         storageError={journeyProgress.storageError}
@@ -252,12 +252,12 @@ export function AppRoutes(props: AppRoutesProps) {
         onOpenPassage={(bookId, chapter, verse) => openReader({ bookId, chapter }, verse)}
       />
     ) : (
-      <BibleJourneyLibrary
+      <BibleTimelineLibrary
         completedIds={journeyProgress.completedIds}
         storageError={journeyProgress.storageError}
         artworkSelections={journeyArtwork.selections}
         lastVisitedPeriodId={lastJourneyPeriodId}
-        onResume={resumeJourney}
+        onResume={resumeTimeline}
         nextStep={recommendation("journey")}
       />
     ) : route === "library" ? (
@@ -273,15 +273,12 @@ export function AppRoutes(props: AppRoutesProps) {
         onChoose={() => { window.location.hash = "#/bible"; }}
         onCatechism={() => { window.location.hash = "#/catechism"; }}
         onSumma={() => { window.location.hash = "#/summa"; }}
-        onContinueBibleJourney={resumeJourney}
+        onContinueTimeline={resumeTimeline}
         onAllJourneys={() => { window.location.hash = "#/journeys"; }}
         onDaily={() => { window.location.hash = "#/daily"; }}
         streak={dailyStreak}
         guidedJourney={guidedJourneyProgress}
-        bibleJourney={{
-          completedIds: journeyProgress.completedIds,
-          lastVisitedPeriodId: lastJourneyPeriodId,
-        }}
+        timelineOverview={timelineOverview}
         bible={{
           started: hasOpenedBible(),
           label: `${bibleBooks.find((book) => book.id === readingPosition.bookId)?.name ?? "Genesis"} ${readingPosition.chapter}`,

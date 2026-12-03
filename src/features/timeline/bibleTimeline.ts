@@ -1,20 +1,29 @@
-export type JourneyStory = {
+export type TimelineResource = {
+  type: "youtube";
+  title: string;
+  description: string;
+  youtubeId: string;
+  duration?: string;
+};
+
+export type TimelineStory = {
   title: string;
   summary: string;
   references: string[];
+  resources?: TimelineResource[];
 };
 
-export type JourneyPeriod = {
+export type TimelinePeriod = {
   id: string;
   title: string;
   overview: string;
   teaser: string;
-  stories: JourneyStory[];
+  stories: TimelineStory[];
   scene: string;
   artPrompt: string;
 };
 
-export const bibleJourney: JourneyPeriod[] = [
+export const bibleTimeline: TimelinePeriod[] = [
   {
     id: "a-world-awakened",
     title: "Beginnings",
@@ -29,7 +38,20 @@ export const bibleJourney: JourneyPeriod[] = [
       { title: "Leaving the Garden", summary: "The first humans leave Eden, carrying the consequences of their choice into a world of toil and separation.", references: ["Genesis 3:16-24"] },
       { title: "Cain and Abel", summary: "Jealousy turns into violence between brothers; God confronts Cain and marks him for protection.", references: ["Genesis 4:1-16"] },
       { title: "Noah and the Flood", summary: "Noah and his family pass through the flood, and God makes a covenant never again to destroy all life by flood.", references: ["Genesis 6:13-22", "Genesis 7:17-24", "Genesis 8:1-5", "Genesis 8:15-22", "Genesis 9:8-17"] },
-      { title: "The Tower of Babel", summary: "Humanity seeks a name and a city reaching the heavens; God confuses their language and scatters them across the earth.", references: ["Genesis 11:1-9"] },
+      {
+        title: "The Tower of Babel",
+        summary: "Humanity seeks a name and a city reaching the heavens; God confuses their language and scatters them across the earth.",
+        references: ["Genesis 11:1-9"],
+        resources: [
+          {
+            type: "youtube",
+            title: "Why Babel Still Matters",
+            description: "The story of Babel is ultimately a story about identity. Humanity seeks to \"make a name\" for itself through power, achievement, and self-sufficiency. In contrast, God calls Abraham to trust Him for meaning, purpose, and significance. This brief reflection explores why the choice between Babel and trust in God remains just as relevant today.",
+            youtubeId: "Spmx3l-fRbE",
+            duration: "8 min",
+          },
+        ],
+      },
     ],
   },
   {

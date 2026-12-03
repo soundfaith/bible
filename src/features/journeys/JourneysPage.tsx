@@ -6,28 +6,19 @@ import { guidedJourneyDays, isGuidedJourneyId, type GuidedJourneyId } from "./gu
 import { getJourneyOverview } from "./journeyOverview";
 import type { GuidedJourneyProgress } from "./guidedJourneyProgress";
 
-type JourneyRecommendation = GuidedJourneyId | "bible";
-
 type JourneysPageProps = {
   guidedProgress: Record<GuidedJourneyId, GuidedJourneyProgress>;
-  bibleCompletedIds: string[];
-  lastVisitedPeriodId: string | null;
-  onSelectJourney: (id: JourneyRecommendation) => void;
-  onContinueBibleJourney: () => void;
+  onSelectJourney: (id: GuidedJourneyId) => void;
   nextStep?: ReactNode;
 };
 
 export function JourneysPage({
   guidedProgress,
-  bibleCompletedIds,
-  lastVisitedPeriodId,
   onSelectJourney,
-  onContinueBibleJourney,
   nextStep,
 }: JourneysPageProps) {
-  const overview = getJourneyOverview(guidedProgress, bibleCompletedIds, lastVisitedPeriodId);
+  const overview = getJourneyOverview(guidedProgress);
   const guided = { freedom: overview.freedom, "no-worry": overview.noWorry, advent: overview.advent };
-  const { bible } = overview;
 
   return (
     <main className="journeys-hub-page section-wrap">
@@ -55,16 +46,6 @@ export function JourneysPage({
                 onClick={() => { window.location.hash = `#/journeys/${id}/${guided[id].nextDay}`; }}
               />
             ))}
-            {bible.active && bible.resumePeriod && (
-              <JourneyLibraryItem
-                art={journeyCatalog.bible.artwork}
-                label={`In progress · ${journeyCadence("bible")} cadence`}
-                title={journeyCatalog.bible.title}
-                teaser={`Continue with ${bible.resumePeriod.title} in the story of salvation.`}
-                meta="Continue journey"
-                onClick={onContinueBibleJourney}
-              />
-            )}
           </ol>
         ) : (
           <p className="journeys-hub-empty">No journey in progress yet. Advent offers a gentle place to begin, or choose a path that speaks to you below.</p>
@@ -78,8 +59,8 @@ export function JourneysPage({
           <p className="landing-section-description">Choose a guided path that meets you where you are.</p>
         </div>
         <ol className="journey-library-list library-stack">
-          {orderedJourneyList.filter((journey) => !(isGuidedJourneyId(journey.id) && guided[journey.id].active) && !(journey.id === "bible" && bible.active)).map((journey) => {
-            if (!journey.available) {
+          {orderedJourneyList.filter((journey) => !(isGuidedJourneyId(journey.id) && guided[journey.id].active)).map((journey) => {
+            if (!journey.available || !isGuidedJourneyId(journey.id)) {
               return (
                 <JourneyLibraryItem
                   key={journey.id}
@@ -92,11 +73,8 @@ export function JourneysPage({
                 />
               );
             }
-            const guidedId = isGuidedJourneyId(journey.id) ? journey.id : null;
-            const journeyId: JourneyRecommendation = guidedId ?? "bible";
-            const action = guidedId
-              ? guided[guidedId].complete ? "Revisit journey" : guided[guidedId].active ? "Continue journey" : "Begin journey"
-              : bible.complete ? "Revisit Bible Journey" : bible.active ? "Continue Bible Journey" : "Explore Bible Journey";
+            const journeyId = journey.id;
+            const action = guided[journeyId].complete ? "Revisit journey" : guided[journeyId].active ? "Continue journey" : "Begin journey";
             return (
               <JourneyLibraryItem
                 key={journey.id}

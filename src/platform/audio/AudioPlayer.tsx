@@ -1,6 +1,7 @@
 import { ArrowLeft, ChevronDown, Headphones, Pause, Play, SkipForward } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { seriesFor } from "./audioPlaylists";
+import { guidedJourneyDays, guidedJourneySections } from "@/features/journeys/guidedJourneys";
 import { bibleBooks } from "@/features/bible/bible";
 import { buildRosarySequence } from "@/features/rosary/rosary";
 import { CardArt } from "@/shared/ui/LandingSmallCard";
@@ -14,7 +15,7 @@ function contentActions(track: NarrationTrack): { label: string; href: string }[
   if (sequence?.kind === "guided") return [{ label: "Browse Journey", href: `#/journeys/${sequence.journeyId}` }];
   if (sequence?.kind === "breviary") return [{ label: "Read Hour", href: track.path }, { label: "Browse Hours", href: "#/breviary" }];
   if (sequence?.kind === "rosary") return [{ label: "Read Rosary", href: track.path }, { label: "Browse Mysteries", href: "#/rosary" }];
-  if (sequence?.kind === "bible-journey") return [{ label: "Read Period", href: `#/journey/${sequence.periodId}` }, { label: "Browse Journey", href: "#/journey" }];
+  if (sequence?.kind === "bible-timeline") return [{ label: "Read Period", href: `#/timeline/${sequence.periodId}` }, { label: "Browse Timeline", href: "#/timeline" }];
   if (track.art === "readings") return [{ label: "Read Reading", href: track.path }, { label: "Browse Readings", href: "#/mass" }];
   if (track.art === "saints") return [{ label: "Read Saint", href: track.path }, { label: "Browse Saints", href: "#/saints" }];
   if (sequence?.kind === "catechism") return [{ label: "Read Lesson", href: track.path }, { label: "Browse Course", href: `#/catechism/${sequence.edition}` }];
@@ -51,10 +52,18 @@ function trackContext(track: NarrationTrack) {
     }
     return { context: "The Rosary", title: segmentIndex === 0 ? "Opening Prayers" : "Closing Prayers", detail: "" };
   }
-  const context = sequence?.kind === "guided" ? "Guided Journey"
-    : sequence?.kind === "catechism" ? "Baltimore Catechism"
+  if (sequence?.kind === "guided") {
+    const entry = guidedJourneyDays[sequence.journeyId][sequence.day - 1];
+    const section = guidedJourneySections[sequence.journeyId].find((item) => sequence.day >= item.startDay && sequence.day <= item.endDay);
+    return {
+      context: section ? `${section.label} · ${section.title}` : "Guided Journey",
+      title: entry ? `Day ${sequence.day} · ${entry.title}` : track.title,
+      detail: seriesFor(track)?.title ?? "",
+    };
+  }
+  const context = sequence?.kind === "catechism" ? "Baltimore Catechism"
           : sequence?.kind === "summa" ? "Summa Theologiae"
-            : sequence?.kind === "bible-journey" ? "Bible Journey"
+            : sequence?.kind === "bible-timeline" ? "Bible Timeline"
               : track.art === "readings" ? "Mass Readings"
                 : track.art === "saints" ? "Saint of the Day"
                   : "SoundFaith Audio";
@@ -68,7 +77,7 @@ function AudioSeries({ track, onNavigate, onSelectEpisode }: { track: NarrationT
   const currentIndex = series.entries.findIndex((entry) => entry.current);
   const initialEntries = series.entries.filter((entry, index) => index < 5 || index === currentIndex);
   const visibleEntries = expanded ? series.entries : initialEntries;
-  const renderEntry = (entry: (typeof series.entries)[number]) => <li key={entry.label}><button type="button" className={entry.current ? "current" : undefined} aria-current={entry.current ? "true" : undefined} onClick={() => entry.path ? onNavigate(entry.path) : entry.playIndex !== undefined && onSelectEpisode?.(entry.playIndex)}><span className={entry.done ? "audio-player-check is-done" : "audio-player-check"} aria-hidden="true">{entry.done ? "✓" : entry.current ? "•" : ""}</span><span className="audio-player-series-entry">{entry.label}</span>{entry.current && <span className="audio-player-now">Now playing</span>}</button></li>;
+  const renderEntry = (entry: (typeof series.entries)[number]) => <li key={entry.label}><button type="button" className={entry.current ? "current" : entry.done ? "is-done" : "is-upcoming"} aria-current={entry.current ? "true" : undefined} onClick={() => entry.path ? onNavigate(entry.path) : entry.playIndex !== undefined && onSelectEpisode?.(entry.playIndex)}><span className={entry.done ? "audio-player-check is-done" : entry.current ? "audio-player-check is-current" : "audio-player-check"} aria-hidden="true">{entry.done ? "✓" : entry.current ? "•" : ""}</span><span className="audio-player-series-entry">{entry.label}</span>{entry.current && <span className="audio-player-now">Now playing</span>}</button></li>;
   return <section className="audio-player-series">
     <h2>This Series <span>{series.title}</span></h2>
     <ol>{visibleEntries.map(renderEntry)}</ol>

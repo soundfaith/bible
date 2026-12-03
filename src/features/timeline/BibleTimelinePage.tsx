@@ -1,8 +1,9 @@
 import { ArrowLeft, ArrowRight, Check, Circle, Headphones, Pause, Play, SkipForward } from "lucide-react";
 import type { ReactNode } from "react";
-import { bibleJourney } from "./bibleJourney";
+import { bibleTimeline } from "./bibleTimeline";
+import { TimelineResources } from "./TimelineResources";
 import journeyIntros from "@/data/journeyIntros.json";
-import { JourneyArtwork } from "./artwork/JourneyArtwork";
+import { JourneyArtwork } from "@/features/journeys/artwork/JourneyArtwork";
 import { bibleBooks, getParagraphs } from "@/features/bible/bible";
 import { resolveReference, referenceLabel } from "@/features/mass-readings";
 
@@ -49,7 +50,7 @@ function groupReferences(references: string[]) {
   return groups;
 }
 
-export function BibleJourneyPage({
+export function BibleTimelinePage({
   periodId,
   completedIds,
   storageError,
@@ -65,26 +66,26 @@ export function BibleJourneyPage({
   nextStep,
   onOpenPassage,
 }: JourneyPageProps) {
-  const currentPeriod = bibleJourney.find((period) => period.id === periodId);
-  const periodIndex = currentPeriod ? bibleJourney.indexOf(currentPeriod) : -1;
+  const currentPeriod = bibleTimeline.find((period) => period.id === periodId);
+  const periodIndex = currentPeriod ? bibleTimeline.indexOf(currentPeriod) : -1;
 
   if (!currentPeriod) {
     return (
       <main className="journey-page section-wrap">
-        <a className="journey-back-link" href="#/journey"><ArrowLeft size={16} /> All periods</a>
+        <a className="journey-back-link" href="#/timeline"><ArrowLeft size={16} /> All periods</a>
         <section className="journey-not-found" aria-labelledby="journey-not-found-title">
-          <p className="eyebrow">Bible Journey</p>
+          <p className="eyebrow">Bible Timeline</p>
           <h1 id="journey-not-found-title">Period not found</h1>
-          <p>That stop is not part of this journey. Return to the library to choose a period.</p>
-          <a className="journey-action-link" href="#/journey">Back to all periods <ArrowRight size={16} /></a>
+          <p>That stop is not part of this timeline. Return to the library to choose a period.</p>
+          <a className="journey-action-link" href="#/timeline">Back to all periods <ArrowRight size={16} /></a>
         </section>
       </main>
     );
   }
 
   const period = currentPeriod;
-  const previous = bibleJourney[periodIndex - 1];
-  const next = bibleJourney[periodIndex + 1];
+  const previous = bibleTimeline[periodIndex - 1];
+  const next = bibleTimeline[periodIndex + 1];
   const isComplete = completedIds.includes(period.id);
   const introParagraphs = ((journeyIntros as Record<string, string>)[period.id] ?? "")
     .split(/\n{2,}/)
@@ -95,7 +96,7 @@ export function BibleJourneyPage({
   return (
     <main className={`journey-page journey-detail-page section-wrap${nextStep ? " has-next-step" : ""}`}>
       <nav className="journey-detail-nav" aria-label="Period navigation">
-        <a className="button button-outline" href="#/journey"><ArrowLeft size={16} /> Back to journey</a>
+        <a className="button button-outline" href="#/timeline"><ArrowLeft size={16} /> Back to timeline</a>
         <button
           className={isComplete ? "journey-complete-button journey-complete-top-button completed" : "journey-complete-button journey-complete-top-button"}
           aria-pressed={isComplete}
@@ -106,7 +107,7 @@ export function BibleJourneyPage({
       </nav>
 
       <header className="journey-detail-heading">
-        <p className="eyebrow"><span className="eyebrow-dot" /> Period {String(periodIndex + 1).padStart(2, "0")} <span aria-hidden="true">/</span> {bibleJourney.length}</p>
+        <p className="eyebrow"><span className="eyebrow-dot" /> Period {String(periodIndex + 1).padStart(2, "0")} <span aria-hidden="true">/</span> {bibleTimeline.length}</p>
         <h1>{period.title}</h1>
         <p className="journey-detail-overview">{period.overview}</p>
         <div className="journey-audio-controls">
@@ -149,7 +150,7 @@ export function BibleJourneyPage({
         <p className="eyebrow">In this period</p>
         <ol>{period.stories.map((story, storyIndex) => (
           <li key={`${period.id}-toc-${storyIndex}`}><a
-            href={`#/journey/${period.id}`}
+            href={`#/timeline/${period.id}`}
             onClick={(event) => {
               event.preventDefault();
               document.getElementById(`story-${period.id}-${storyIndex}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -216,14 +217,15 @@ export function BibleJourneyPage({
                 })}
               </div>
             </div>
+            <TimelineResources resources={story.resources} />
           </article>
         ))}
       </div>
 
       <footer className="journey-detail-footer">
         <div className="journey-detail-actions" aria-label="Period navigation">
-          {previous ? <a className="button button-outline journey-previous-action" href={`#/journey/${previous.id}`} rel="prev"><ArrowLeft size={15} /> Previous</a> : <span />}
-          {next ? <a className="button button-outline journey-next-action" href={`#/journey/${next.id}`} rel="next">Next <ArrowRight size={15} /></a> : <span />}
+          {previous ? <a className="button button-outline journey-previous-action" href={`#/timeline/${previous.id}`} rel="prev"><ArrowLeft size={15} /> Previous</a> : <span />}
+          {next ? <a className="button button-outline journey-next-action" href={`#/timeline/${next.id}`} rel="next">Next <ArrowRight size={15} /></a> : <span />}
         </div>
       </footer>
       {storageError && <p className="journey-storage-notice" role="status">Progress could not be saved on this device. Your change will remain only for this visit.</p>}
@@ -232,7 +234,7 @@ export function BibleJourneyPage({
   );
 }
 
-export function BibleJourneyLibrary({
+export function BibleTimelineLibrary({
   completedIds,
   storageError,
   artworkSelections,
@@ -244,17 +246,17 @@ export function BibleJourneyLibrary({
   onResume: () => void;
   nextStep?: ReactNode;
 }) {
-  const nextPeriod = bibleJourney.find((period) => !completedIds.includes(period.id));
-  const lastVisitedPeriod = bibleJourney.find((period) => period.id === lastVisitedPeriodId);
+  const nextPeriod = bibleTimeline.find((period) => !completedIds.includes(period.id));
+  const lastVisitedPeriod = bibleTimeline.find((period) => period.id === lastVisitedPeriodId);
   return (
     <main className="journey-page section-wrap">
       <header className="journey-heading">
         <div className="journey-heading-copy">
           <p className="eyebrow"><span className="eyebrow-dot" /> A guided way through Scripture</p>
-          <h1>Bible <em>Journey</em></h1>
+          <h1>Bible <em>Timeline</em></h1>
           <p className="journey-intro">
             Follow the Bible’s story in chronological order, from creation through Jesus to the forming and
-            continuing mission of the Church. These {bibleJourney.length} stops offer representative readings, not an
+            continuing mission of the Church. These {bibleTimeline.length} stops offer representative readings, not an
             exhaustive account; take them at your own pace.
           </p>
           <button className="button button-coral journey-resume-button" type="button" onClick={onResume}>
@@ -276,13 +278,13 @@ export function BibleJourneyLibrary({
             <h2 id="journey-library-title">Twelve places to pause.</h2>
           </div>
         </div>
-        <ol className="journey-library-list library-stack bible-journey-library">
-          {bibleJourney.map((period, index) => {
+        <ol className="journey-library-list library-stack bible-timeline-library">
+          {bibleTimeline.map((period, index) => {
             const done = completedIds.includes(period.id);
             const isNext = nextPeriod?.id === period.id;
             return (
               <li className={`journey-library-item${done ? " is-complete" : ""}${isNext ? " is-current" : ""}`} key={period.id}>
-                <a className="journey-library-card" href={`#/journey/${period.id}`} aria-label={`Period ${index + 1}, ${period.title}: ${period.teaser}`}>
+                <a className="journey-library-card" href={`#/timeline/${period.id}`} aria-label={`Period ${index + 1}, ${period.title}: ${period.teaser}`}>
                   <JourneyArtwork periodId={period.id} optionId={artworkSelections[period.id]} index={index} />
                   <span className="journey-library-copy">
                     <span className="journey-period-label">

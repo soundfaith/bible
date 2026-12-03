@@ -4,6 +4,7 @@ import { featuredSaintForDate, hasSaintSlug } from "@/features/saints/saintsDail
 import { getTodaysMassReading } from "@/features/mass-readings";
 import { isBreviaryHour } from "@/features/breviary/breviary";
 import { journeyCadence } from "@/features/journeys/journeyCatalog";
+import { bibleTimelineInfo } from "@/features/timeline/timelineOverview";
 import type { GuidedJourneyId } from "@/features/journeys/guidedJourneys";
 import type { Route } from "../routing";
 
@@ -45,8 +46,8 @@ export function useDailyCoordination({ route, breviaryHour, breviaryDate, massDa
   useEffect(() => {
     if (route === "guided-journey" && activeGuidedStarted) {
       setDailyStreak((state) => recordJourneySession(state, activeGuidedId, journeyCadence(activeGuidedId)));
-    } else if (route === "journey" && journeyPeriodId) {
-      setDailyStreak((state) => recordJourneySession(state, "bible", journeyCadence("bible")));
+    } else if (route === "timeline" && journeyPeriodId) {
+      setDailyStreak((state) => recordJourneySession(state, "bible", bibleTimelineInfo.cadence));
     }
   }, [route, journeyPeriodId, activeGuidedId, activeGuidedStarted]);
   return { dailyStreak, setDailyStreak };

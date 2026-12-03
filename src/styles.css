@@ -1109,6 +1109,28 @@ details.journey-intro > summary:focus-visible { outline:2px solid var(--accent);
 .journey-story-content { min-width:0; }
 .journey-story h2 { margin:0; font:normal clamp(26px,3.4vw,36px)/1.05 var(--font-display); letter-spacing:-.025em; }
 .journey-story-summary { max-width:690px; margin:10px 0 23px; color:var(--muted); font-size:12px; line-height:1.8; }
+.timeline-go-deeper { max-width:600px; margin-top:52px; padding-top:30px; border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent); }
+.timeline-go-deeper > .eyebrow { margin:0 0 12px; color:var(--muted); font-size:9px; }
+.timeline-go-deeper ul { display:grid; gap:22px; margin:0; padding:0; list-style:none; }
+.timeline-resource-reflection { max-width:580px; margin:0 0 14px; color:var(--muted); font-size:12px; line-height:1.85; }
+.timeline-resource-card { display:grid; grid-template-columns:104px minmax(0,1fr); gap:14px; align-items:center; width:100%; padding:8px 14px 8px 8px; border:1px solid var(--line); border-radius:12px; background:color-mix(in srgb,var(--white) 94%,var(--sage)); color:inherit; font:inherit; text-align:left; cursor:pointer; transition:border-color .2s ease,background .2s ease; }
+.timeline-resource-card:hover { border-color:color-mix(in srgb,var(--accent) 35%,var(--line)); background:var(--white); }
+.timeline-resource-card:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.timeline-resource-thumb { position:relative; display:block; aspect-ratio:16/9; overflow:hidden; border-radius:8px; background:var(--line); }
+.timeline-resource-thumb img { display:block; width:100%; height:100%; object-fit:cover; }
+.timeline-resource-play { position:absolute; top:50%; left:50%; display:grid; width:26px; height:26px; place-items:center; transform:translate(-50%,-50%); border-radius:50%; background:rgb(255 255 255 / 90%); color:var(--accent-deep); }
+.timeline-resource-copy { display:grid; gap:6px; min-width:0; }
+.timeline-resource-copy strong { color:var(--ink); font-size:13px; font-weight:600; line-height:1.35; }
+.timeline-resource-meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; color:var(--muted); font-size:10px; letter-spacing:.03em; }
+.timeline-resource-action { display:inline-flex; align-items:center; gap:4px; color:var(--accent-deep); font-weight:600; }
+.timeline-video-modal { position:relative; width:min(100%,880px); max-height:90vh; overflow:auto; padding:20px; border-radius:16px; background:var(--white); box-shadow:0 20px 60px rgb(0 0 0 / 20%); animation:modalIn .3s; }
+.timeline-video-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:14px; }
+.timeline-video-header h3 { margin:0; font:normal 20px/1.25 var(--font-display); }
+.timeline-video-close { display:grid; width:34px; height:34px; flex:none; place-items:center; border:1px solid var(--line); border-radius:50%; background:var(--white); color:var(--muted); cursor:pointer; }
+.timeline-video-close:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.timeline-video-frame { position:relative; aspect-ratio:16/9; overflow:hidden; border-radius:10px; background:#000; }
+.timeline-video-frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+.timeline-video-external { display:inline-flex; align-items:center; gap:6px; margin-top:12px; color:var(--accent-deep); font-size:12px; }
 .journey-story-passages { display:grid; gap:18px; width:100%; }
 .journey-scripture { min-width:0; padding:0; border:0; background:transparent; }
 .journey-scripture-heading { display:flex; align-items:center; justify-content:space-between; gap:15px; padding-bottom:14px; border-bottom:1px solid var(--line); }
@@ -1445,6 +1467,13 @@ button.journey-library-card { width:100%; padding:0; font:inherit; text-align:le
 	.journey-story { padding:22px 0; }
 	.journey-story h2 { font-size:28px; }
 	.journey-story-summary { margin:8px 0 17px; font-size:11px; }
+	.timeline-resource-card { grid-template-columns:92px minmax(0,1fr); gap:11px; }
+	.timeline-resource-reflection { font-size:11px; }
+	.timeline-video-modal { padding:14px 14px 16px; }
+	.timeline-video-header { margin-bottom:16px; }
+	.timeline-video-header h3 { font-size:17px; }
+	.timeline-video-close { width:40px; height:40px; border-color:color-mix(in srgb,var(--ink) 20%,var(--line)); }
+	.timeline-video-external { margin-top:10px; }
 	.journey-scripture-heading { align-items:flex-start; }
 	.journey-scripture-heading h3 { font-size:10px; }
 	.journey-open-passage { font-size:9px; }
@@ -1511,7 +1540,7 @@ figure.journey-artwork[class*="journey-artwork--"] .journey-artwork-motif::after
 .landing-journey-copy .text-link { display:inline-flex; align-items:center; gap:7px; color:var(--accent); font-size:11px; font-weight:800; }
 .landing-routine-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .landing-routine-grid .landing-card { width:100%; }
-.landing-formation-grid { grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:1fr; }
+.landing-formation-grid { grid-auto-rows:1fr; }
 .landing-explore-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:1fr; gap:14px; }
 .landing-formation-grid .landing-card,.landing-explore-grid .landing-card { display:grid; grid-template-rows:auto 1fr; height:100%; }
 .landing-formation-grid .landing-card-copy,.landing-explore-grid .landing-card-copy { min-height:190px; }
@@ -1520,7 +1549,7 @@ figure.journey-artwork[class*="journey-artwork--"] .journey-artwork-motif::after
 .landing-explore-grid .landing-card--coming-soon:hover { transform:none; box-shadow:none; }
 .landing-card-art { height:auto; aspect-ratio:2/1; }
 .landing-card--small .landing-card-art { height:auto; }
-.landing-card-art--bible-journey .journey-artwork { position:absolute; inset:0; width:100%; height:100%; min-height:0; max-height:none; aspect-ratio:auto; margin:0; border:0; border-radius:0; }
+.landing-card-art--bible-timeline .journey-artwork { position:absolute; inset:0; width:100%; height:100%; min-height:0; max-height:none; aspect-ratio:auto; margin:0; border:0; border-radius:0; }
 .landing-card-art > .catechism-artwork,.landing-card-art > .summa-artwork { position:absolute; inset:0; width:100%; height:100%; min-height:0; max-height:none; aspect-ratio:auto; margin:0; border:0; border-radius:0; }
 .landing-card-art.is-blurred > * { filter:blur(4px); transform:scale(1.06); }
 .landing-card-art.is-blurred::after { position:absolute; z-index:2; inset:0; background:rgb(24 31 35 / 22%); content:""; }
