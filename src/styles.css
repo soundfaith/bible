@@ -810,9 +810,10 @@ input,textarea,select { border-radius:var(--radius-sm); } .site-footer { positio
 .about-section-heading h2 { font:normal 36px/1.05 var(--font-display); letter-spacing:-.03em; }
 .about-section-heading > p:last-child:not(.eyebrow) { max-width:520px; margin-top:12px; color:var(--muted); font-size:12px; line-height:1.7; }
 .about-feature-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:48px; }
-.about-feature-item { display:grid; grid-template-columns:24px minmax(0,1fr) 18px; align-items:center; gap:13px; min-width:0; padding:18px 2px; border-top:1px solid var(--line); transition:color .2s ease; }
+.about-feature-item { display:grid; grid-template-columns:36px minmax(0,1fr) 18px; align-items:center; gap:15px; min-width:0; padding:18px 2px; border-top:1px solid var(--line); transition:color .2s ease; }
 .about-feature-item:hover { color:var(--accent-deep); }
-.about-feature-icon { color:var(--accent); }
+.about-feature-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; color:var(--accent-deep); background:color-mix(in srgb,var(--accent) 12%,var(--white)); transition:background .2s ease,color .2s ease; }
+.about-feature-item:hover .about-feature-icon { color:var(--white); background:var(--accent); }
 .about-feature-copy { display:grid; gap:4px; }
 .about-feature-copy strong { font-size:14px; font-weight:800; }
 .about-feature-copy > span { color:var(--muted); font-size:13px; line-height:1.65; }
@@ -825,11 +826,11 @@ input,textarea,select { border-radius:var(--radius-sm); } .site-footer { positio
 .about-apps { margin-top:58px; }
 .about-apps .about-section-heading { margin-bottom:18px; }
 .about-app-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:0; padding:0; list-style:none; }
-.about-app-card { display:grid; align-content:start; min-height:220px; padding:23px; border:1px solid var(--line); border-radius:var(--radius-md); background:var(--white); transition:transform .2s var(--ease-out),border-color .2s ease,box-shadow .2s ease; }
+.about-app-card { display:grid; align-content:start; min-height:220px; padding:23px; border:1px solid var(--line); border-radius:var(--radius-md); background:linear-gradient(180deg,var(--white),color-mix(in srgb,var(--accent) 5%,var(--white))); transition:transform .2s var(--ease-out),border-color .2s ease,box-shadow .2s ease; }
 .about-app-card:hover { transform:translateY(-3px); border-color:color-mix(in srgb,var(--accent) 45%,var(--line)); box-shadow:var(--shadow-soft); }
 .about-app-card:focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 40%,transparent); outline-offset:3px; }
 .about-app-card-top { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
-.about-app-card-top img { width:56px; height:56px; border-radius:15px; box-shadow:0 6px 15px rgb(14 48 45 / 12%); }
+.about-app-card-top img { width:60px; height:60px; filter:drop-shadow(0 10px 14px rgb(14 48 45 / 16%)); }
 .about-app-card-top > svg { margin-left:auto; color:var(--muted); }
 .about-app-category { margin-left:auto; color:var(--muted); font-size:8px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
 .about-app-card-top .about-app-category + svg { margin-left:0; }

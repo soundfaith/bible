@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" class="h-10 w-10">
+    <circle cx="20" cy="20" r="19" fill="url(#assembly-mark-bg)"></circle>
+    <path d="M20 11v18M14 17h12" stroke="#FFFEFA" stroke-width="2" stroke-linecap="round"></path>
+    <defs>
+        <linearGradient id="assembly-mark-bg" x1="6" y1="4" x2="34" y2="37" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#C6A96A"></stop>
+            <stop offset="1" stop-color="#A98745"></stop>
+        </linearGradient>
+    </defs>
+</svg>

@@ -1,21 +1,26 @@
-import { ArrowRight, ArrowUpRight, BookOpen, Compass, Mail, MessageCircle, Sparkles, Sunrise } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Church, Compass, Flower2, Mail, MessageCircle, Sparkles, Star, Sunrise } from "lucide-react";
 import { AndroidDownload } from "@/features/android-download";
 import { OPEN_ASSISTANT_EVENT } from "@/features/chat/assistant";
 import { isNativeApp } from "@/platform/device/platform";
 
+const CATALOG_HREF = "#/browse";
+
 const features = [
-  { icon: BookOpen, title: "Bible", description: "Read Scripture, choose a book and chapter, and return to where you left off.", href: "#/bible" },
-  { icon: Sunrise, title: "Breviary", description: "Pray Lauds, Vespers, or Compline with the daily prayer of the Church.", href: "#/breviary" },
-  { icon: Compass, title: "Guided journeys", description: "Grow step by step with the No-Worry Journey and the Advent and Freedom from Attachment journeys, with Lent and more to come.", href: "#/journeys" },
-  { icon: Sparkles, title: "Faith formation", description: "Explore Catholic teaching and grow in understanding through the Catechism, Summa, and lives of the saints.", href: "#/catechism" },
+  { icon: BookOpen, title: "Bible", description: "Read Scripture, choose a book and chapter, and return to where you left off.", href: CATALOG_HREF },
+  { icon: Sunrise, title: "Breviary", description: "Pray Lauds, Vespers, or Compline with the daily prayer of the Church.", href: CATALOG_HREF },
+  { icon: Flower2, title: "Rosary", description: "Pray the joyful, luminous, sorrowful, and glorious mysteries, one decade at a time.", href: CATALOG_HREF },
+  { icon: Church, title: "Mass readings", description: "Hear the Scripture proclaimed at Mass each day and reflect on it in your own time.", href: CATALOG_HREF },
+  { icon: Compass, title: "Guided journeys", description: "Grow step by step with the No-Worry Journey and the Advent and Freedom from Attachment journeys, with Lent and more to come.", href: CATALOG_HREF },
+  { icon: Star, title: "Saints", description: "Discover the lives of holy men and women and the witness they offer for today.", href: CATALOG_HREF },
+  { icon: Sparkles, title: "Faith formation", description: "Explore Catholic teaching and grow in understanding through the Baltimore Catechism and the Summa Theologiae.", href: CATALOG_HREF },
   { icon: MessageCircle, title: "Conversations with Sofi", description: "Ask questions, seek guidance, and explore faith through thoughtful conversations with Sofi.", href: "#/" },
 ];
 
 const soundfaithApps = [
-  { name: "SoundFaith Catechism", description: "Explore the teachings of the Catholic faith.", href: "https://catechism.soundfaith.app", logo: "/apps/catechism.svg", category: "Faith formation" },
-  { name: "Catechist Corner", description: "Build engaging lessons and find practical resources for catechists.", href: "https://catechistcorner.soundfaith.app", logo: "/apps/catechist-corner.svg", category: "For catechists" },
-  { name: "Assembly", description: "Create polished presentations and song lyric slides in minutes.", href: "https://assembly.soundfaith.app", logo: "/apps/assembly.svg", category: "Presentations" },
-  { name: "SoundFaith Giving", description: "Support faith communities through simple digital giving.", href: "https://giving.soundfaith.app", logo: "/apps/giving.svg", category: "Generosity" },
+  { name: "Catechist Corner", description: "Build engaging lessons and find practical resources for catechists.", href: "https://catechistcorner.soundfaith.app", logo: "/catechist_corner_logo.svg", category: "For catechists" },
+  { name: "Assembly", description: "Create polished presentations and song lyric slides in minutes.", href: "https://assembly.soundfaith.app", logo: "/assembly_logo.svg", category: "Presentations" },
+  { name: "Track", description: "Trim and merge audio clips with a simple, focused audio tool.", href: "https://track.soundfaith.app", logo: "/track_logo.svg", category: "Audio" },
+  { name: "QR Generator", description: "Create QR codes for your parish, events, and resources in seconds.", href: "https://qr.soundfaith.app", logo: "/qr_logo.svg", category: "Tools" },
 ];
 
 export function AboutPage() {
